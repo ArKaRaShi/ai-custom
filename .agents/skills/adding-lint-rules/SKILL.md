@@ -9,6 +9,7 @@ Produces a lint rule that detects one named mistake, prints a message linking th
 
 ## Steps
 
+0. Ask which level the rule ships at: repo-wide (tracked config and CI) or local-only (this working copy). Default to local-only when the user does not say, and do not edit tracked config until they ask to promote it. Exit: you know whether any tracked file changes.
 1. Read the repo's lint map. When the repo has none, copy `assets/lint-map-template.md` into the repo's agent docs and fill each slot from the repo, writing `none` for a slot the repo lacks. Exit: you can name the built-in tool config, custom check folder, registry, message helper, test folder, doc folder, rules table and run command.
 2. Write the mistake as one line, then search the installed linters for it (see [Built-ins first](#built-ins-first)). Exit: a built-in rule is configured, or the one-line gap no built-in covers is written into the new check's module docstring.
 3. Write the fix guide from `assets/convention-doc-template.md`, in the map's doc folder (see [Doc placement](#doc-placement)). Exit: the section the message will link exists with its four parts, and you know its anchor.
@@ -68,4 +69,10 @@ Each check template ships a working sample rule (a `print` call, a `console.log`
 
 ### Local-only tooling
 
-When the lint map says the repo's lint tooling is local (git-ignored), keep the new rule in those paths and leave tracked config and CI unchanged until the user asks to promote it.
+Local-only is the default and the smaller ask. Leave the tracked lint config and CI alone: add an overlay beside it that imports the tracked config and appends the new rules, then keep the overlay out of Git through `.git/info/exclude` (`.gitignore` is itself tracked, so it is not local).
+
+- Name it after the tracked config: `eslint.local.mjs` beside `eslint.config.js`.
+- Import, do not copy. `@antfu/eslint-config` returns a promise, so `const config = await base` before spreading it into the exported array; spreading the promise fails with `base is not iterable`.
+- Run it with an explicit config so the default run stays as it was: `bunx eslint -c eslint.local.mjs <paths>`.
+- In a worktree, `.git` is a file. Append to `git rev-parse --git-path info/exclude`, not to `.git/info/exclude`.
+- Promote only on request: fold the rules into the tracked config, delete the overlay, and remove its exclude line.
