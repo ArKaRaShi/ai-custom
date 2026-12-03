@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Verification Report",
+  "extensions": {
+    "shadows": [],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1000px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "compact",
+        "value": "460px"
+      },
+      {
+        "name": "narrow",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Verdict",
+      "kind": "chip",
+      "description": "A labeled case status.",
+      "html": "<span class=\"ds-verdict\">PASS</span>",
+      "css": ".ds-verdict { display: inline-block; padding: 6px 10px; border: 1px solid #abefc6; border-radius: 999px; background: #ecfdf3; color: #067647; font: 700 12px/1 ui-monospace, monospace; }"
+    },
+    {
+      "name": "Case index link",
+      "kind": "nav",
+      "description": "A link to a verification case.",
+      "html": "<a class=\"ds-case-link\" href=\"#case\">CASE-1 <strong>PASS</strong></a>",
+      "css": ".ds-case-link { display: flex; gap: 7px; padding: 8px; border-radius: 7px; color: #475467; font: 600 12px/1.2 ui-monospace, monospace; text-decoration: none; } .ds-case-link strong { margin-left: auto; color: #667085; font-weight: 500; } .ds-case-link:hover { background: #f2f4f7; color: #101828; } .ds-case-link:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Review Studio",
+    "overview": "A warm, calm workspace makes it inviting to explore verification evidence. Deep green framing, paper-toned surfaces, and expressive serif headings give the review a distinct identity while keeping case status and details legible.",
+    "keyCharacteristics": [
+      "Clear status",
+      "Explorable evidence",
+      "Offline report"
+    ],
+    "rules": [],
+    "dos": [
+      "Do preserve visible text labels alongside status colors.",
+      "Do keep evidence accessible in the offline report."
+    ],
+    "donts": []
+  }
+}

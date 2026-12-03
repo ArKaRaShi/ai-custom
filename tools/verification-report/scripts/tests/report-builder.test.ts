@@ -62,12 +62,12 @@ describe("given videos with different review states, when a report is built, the
         },
       })
       const html = fs.readFileSync(files.html, "utf8")
-      expect(html).toContain("Video review: Reviewed")
-      expect(html).toContain("Review notes: Saw &lt;result&gt; &amp; confirmed it.")
-      expect(html).toContain("Video review: Inconclusive")
-      expect(html).toContain("Review notes: Screen obscured.")
-      expect(html).toContain("Video review: Not reviewed")
-      expect(html).toContain("Video could not be read.")
+      expect(html).toContain("การตรวจวิดีโอ: ตรวจแล้ว")
+      expect(html).toContain("บันทึกการตรวจ: Saw &lt;result&gt; &amp; confirmed it.")
+      expect(html).toContain("การตรวจวิดีโอ: ยังสรุปไม่ได้")
+      expect(html).toContain("บันทึกการตรวจ: Screen obscured.")
+      expect(html).toContain("การตรวจวิดีโอ: ยังไม่ได้ตรวจ")
+      expect(html).toContain("ไม่สามารถอ่านวิดีโอได้")
       expect(store.list()[0]).toMatchObject({ status: "PASS" })
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true })
@@ -80,7 +80,7 @@ describe("given an empty run with no cases and no risk rows, when the report bui
     const tempDir = makeTempDir()
     try {
       const run: RunRef = {
-        id: "20261128100000",
+        id: "<run> {{ caseCount }}",
         dir: tempDir,
       }
 
@@ -104,7 +104,9 @@ describe("given an empty run with no cases and no risk rows, when the report bui
       expect(path.basename(files.zip)).toBe("evidence.zip")
 
       const html = fs.readFileSync(files.html, "utf8")
-      expect(html).toContain("No cases were recorded")
+      expect(html).toContain("ไม่มีกรณีทดสอบที่บันทึกไว้")
+      expect(html).toContain('<code class="run-id">&lt;run&gt; {{ caseCount }}</code>')
+      expect(html).toContain('<span class="top-count">0 กรณี</span>')
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true })
     }
@@ -240,7 +242,7 @@ describe("given case ids, when the report assigns header colours, then each colo
       const identityStyle = `style="--case-accent:${identity.accent};--case-ink:${identity.ink};--case-tint:${identity.tint};--case-line:${identity.line}" data-case-color="${identity.key}"`
       expect(html.split(identityStyle).length - 1).toBe(2)
       expect(html).toContain('<span class="case-id">HOME-01</span>')
-      expect(html).toContain('<span class="verdict fail">FAIL</span>')
+      expect(html).toContain('<span class="verdict fail">ไม่ผ่าน</span>')
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true })
     }
