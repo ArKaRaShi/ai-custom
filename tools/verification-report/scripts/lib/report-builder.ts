@@ -102,23 +102,15 @@ function overallStatus(counts: Record<string, number>): string {
   return "PASS"
 }
 
-function overallReason(cases: CaseRecord[]): string {
-  if (cases.length === 0) {
+function overallReason(counts: Record<string, number>, total: number): string {
+  if (total === 0) {
     return "ยังไม่มีกรณีทดสอบที่บันทึกไว้"
   }
-  const collect = (status: string): string[] =>
-    cases.filter((c) => statusOf(c) === status).map((c) => c.definition.id)
-  const failed = collect("FAIL")
-  if (failed.length > 0) {
-    return `ไม่ผ่าน ${failed.length} กรณี · ${failed.join(", ")}`
-  }
-  const blocked = collect("BLOCKED")
-  if (blocked.length > 0) {
-    return `ติดปัญหา ${blocked.length} กรณี · ${blocked.join(", ")}`
-  }
-  const notRun = collect("NOT RUN")
-  if (notRun.length > 0) {
-    return `ยังไม่ได้ทดสอบ ${notRun.length} กรณี · ${notRun.join(", ")}`
+  for (const status of ["FAIL", "BLOCKED", "NOT RUN"]) {
+    const count = counts[status] ?? 0
+    if (count > 0) {
+      return `${statusLabel(status)} ${count} กรณี`
+    }
   }
   return "ผ่านทุกกรณีทดสอบ"
 }
@@ -476,11 +468,8 @@ function renderArtifact(caseId: string, artifact: Artifact, artifacts: ArtifactS
   }
 }
 
-function renderArtifactDetails(caseId: string, artifacts: ArtifactStore): string {
-  const details = artifacts
-    .read(caseId)
-    .artifacts.map((artifact) => renderArtifact(caseId, artifact, artifacts))
-    .join("")
+function renderArtifactDetails(caseId: string, entries: Artifact[], artifacts: ArtifactStore): string {
+  const details = entries.map((artifact) => renderArtifact(caseId, artifact, artifacts)).join("")
   return details.length === 0 ? "" : `<div class="evidence">${details}</div>`
 }
 
@@ -537,8 +526,7 @@ function renderObservation(observation: Observation): string {
   }
 }
 
-function renderObservations(caseId: string, artifacts: ArtifactStore): string {
-  const observations = artifacts.read(caseId).observations
+function renderObservations(observations: Observation[]): string {
   if (observations.length === 0) {
     return ""
   }
@@ -605,6 +593,38 @@ function assignCaseIdentities(caseIds: string[]): Map<string, CaseIdentity> {
   return assigned
 }
 
+const CASE_PRIORITY = ["FAIL", "BLOCKED", "NOT RUN", "PASS"]
+
+function caseOutcome(c: Extract<CaseRecord, { state: "recorded" }>): string {
+  const actual = c.actual.trim()
+  if (actual !== "") {
+    return actual
+  }
+  const check = c.checks.find((entry) => entry.ok === false || entry.ok === null)
+  return check?.detail?.trim() || check?.name || "ไม่ได้ระบุผลที่เกิดขึ้น"
+}
+
+function renderTriage(orderedCases: CaseRecord[]): string {
+  const rows: string[] = []
+  for (const c of orderedCases) {
+    if (c.state !== "recorded" || (c.status !== "FAIL" && c.status !== "BLOCKED")) {
+      continue
+    }
+    const id = escapeHtml(c.definition.id)
+    const label = statusLabel(c.status)
+    rows.push(`<li><a href="#case-${id}"><code>${id}</code> <span class="verdict ${statusClass(c.status)}">${label}</span></a><p>${escapeHtml(caseOutcome(c))}</p></li>`)
+  }
+  if (rows.length === 0) {
+    return ""
+  }
+  const visibleCount = 3
+  const remaining = rows.length - visibleCount
+  const more = remaining > 0
+    ? `<details class="triage-more"><summary>ดูอีก ${remaining} กรณี</summary><ul role="list">${rows.slice(visibleCount).join("")}</ul></details>`
+    : ""
+  return `<section class="triage"><h2>กรณีที่ต้องตรวจสอบ</h2><ul role="list">${rows.slice(0, visibleCount).join("")}</ul>${more}</section>`
+}
+
 function renderCaseIndex(cases: CaseRecord[], identities: Map<string, CaseIdentity>): string {
   if (cases.length === 0) {
     return ""
@@ -613,7 +633,7 @@ function renderCaseIndex(cases: CaseRecord[], identities: Map<string, CaseIdenti
     .map((c) => {
       const status = statusOf(c)
       const identity = identities.get(c.definition.id) ?? caseIdentity(c.definition.id)
-      return `<a class="case-hue ${statusClass(status)}" ${caseIdentityAttrs(identity)} href="#case-${escapeHtml(c.definition.id)}"><span class="dot"></span>${escapeHtml(c.definition.id)}<strong>${escapeHtml(statusLabel(status))}</strong></a>`
+      return `<a class="case-hue ${statusClass(status)}" ${caseIdentityAttrs(identity)} href="#case-${escapeHtml(c.definition.id)}"><span class="dot" aria-hidden="true"></span><code>${escapeHtml(c.definition.id)}</code><strong>${escapeHtml(statusLabel(status))}</strong></a>`
     })
     .join("")
   return `<nav class="case-index" aria-label="กรณีทดสอบ"><div class="case-index-links">${links}</div><span class="case-index-pos">${cases.length} กรณี</span></nav>`
@@ -624,12 +644,12 @@ function renderCaseEvidence(caseId: string, artifacts: ArtifactStore): string {
   const artifactCount = manifest.artifacts.length
   const observationCount = manifest.observations.length
   if (artifactCount === 0 && observationCount === 0) {
-    return `<p class="case-empty" id="evidence-${escapeHtml(caseId)}">ไม่มีหลักฐานแนบ</p>`
+    return `<p class="case-empty">ไม่มีหลักฐานแนบ</p>`
   }
   const artifactMark = `หลักฐาน ${artifactCount} รายการ`
   const observationMark = `ข้อสังเกต ${observationCount} รายการ`
   const observationNote = observationCount === 0 ? "" : " · ไม่มีผลต่อสถานะ"
-  return `<details class="case-evidence" id="evidence-${escapeHtml(caseId)}" open><summary>หลักฐาน <span>${artifactMark} · ${observationMark}${observationNote}</span></summary>${renderArtifactDetails(caseId, artifacts)}${renderObservations(caseId, artifacts)}</details>`
+  return `<details class="case-evidence" id="evidence-${escapeHtml(caseId)}"><summary><strong>หลักฐาน</strong> <span>${artifactMark} · ${observationMark}${observationNote}</span></summary>${renderArtifactDetails(caseId, manifest.artifacts, artifacts)}${renderObservations(manifest.observations)}</details>`
 }
 
 function renderCases(cases: CaseRecord[], artifacts: ArtifactStore): string {
@@ -641,15 +661,21 @@ function renderCases(cases: CaseRecord[], artifacts: ArtifactStore): string {
     .map((c) => {
       const status = statusOf(c)
       const identity = identities.get(c.definition.id) ?? caseIdentity(c.definition.id)
-      const checkList = c.state === "recorded" ? renderChecks(c.checks) : ""
-      return `<article class="run-case case-hue" ${caseIdentityAttrs(identity)} id="case-${escapeHtml(c.definition.id)}">
-<header class="run-case-head"><div class="case-meta"><span class="case-dot" aria-hidden="true"></span><span class="case-id">${escapeHtml(c.definition.id)}</span><span class="case-layer">${escapeHtml(c.definition.layer)}</span></div><span class="verdict ${statusClass(status)}">${escapeHtml(statusLabel(status))}</span><h3 class="case-title">${escapeHtml(c.definition.expected)}</h3></header>
-<div class="case-body"><dl class="facts"><div><dt>เงื่อนไขก่อนทดสอบ</dt><dd>${escapeHtml(c.definition.preconditions)}</dd></div><div><dt>ขั้นตอน</dt><dd>${escapeHtml(c.definition.steps)}</dd></div><div><dt>ผลที่เกิดขึ้น</dt><dd>${escapeHtml(c.state === "recorded" ? c.actual : "ยังไม่ได้บันทึก")}</dd></div><div><dt>หลักฐาน</dt><dd>${escapeHtml(c.definition.proof)} <a class="proof-link" href="#evidence-${escapeHtml(c.definition.id)}">ดูรายละเอียด</a></dd></div></dl><div class="checks-block"><p class="mini-label">รายการตรวจสอบ</p>${checkList}</div></div>
+      const needsReview = c.state === "recorded" && (status === "FAIL" || status === "BLOCKED")
+      const title = needsReview ? caseOutcome(c) : c.definition.expected
+      const failedChecks = needsReview ? c.checks.filter((check) => check.ok === false) : []
+      const otherChecks = c.state === "recorded" ? c.checks.filter((check) => !needsReview || check.ok !== false) : []
+      const expected = needsReview ? `<p class="case-expected"><strong>ผลที่คาดหวัง:</strong> ${escapeHtml(c.definition.expected)}</p>` : ""
+      const actual = c.state === "recorded" && !needsReview ? `<div><dt>ผลที่เกิดขึ้น</dt><dd>${escapeHtml(caseOutcome(c))}</dd></div>` : ""
+      return `<article class="run-case case-hue" ${caseIdentityAttrs(identity)} id="case-${escapeHtml(c.definition.id)}" tabindex="-1">
+<header class="run-case-head"><div class="case-meta"><span class="case-dot" aria-hidden="true"></span><span class="case-id">${escapeHtml(c.definition.id)}</span><span class="case-layer">${escapeHtml(c.definition.layer)}</span></div><span class="verdict ${statusClass(status)}">${escapeHtml(statusLabel(status))}</span><h3 class="case-title">${escapeHtml(title)}</h3>${expected}</header>
+${failedChecks.length === 0 ? "" : `<div class="case-findings">${renderChecks(failedChecks)}</div>`}
 ${renderCaseEvidence(c.definition.id, artifacts)}
+<details class="case-context"><summary>ขั้นตอนและรายละเอียดการทดสอบ</summary><div class="case-body"><dl class="facts"><div><dt>เงื่อนไขก่อนทดสอบ</dt><dd>${escapeHtml(c.definition.preconditions)}</dd></div><div><dt>ขั้นตอน</dt><dd>${escapeHtml(c.definition.steps)}</dd></div>${actual}<div><dt>หลักฐานที่ต้องการ</dt><dd>${escapeHtml(c.definition.proof)}</dd></div></dl>${otherChecks.length === 0 ? "" : `<div class="checks-block"><p class="mini-label">รายการตรวจสอบ</p>${renderChecks(otherChecks)}</div>`}</div></details>
 </article>`
     })
     .join("")
-  return `<div class="cases-layout">${renderCaseIndex(cases, identities)}<section class="cases">${entries}</section></div>`
+  return `<div class="cases-layout">${renderCaseIndex(cases, identities)}<div class="cases">${entries}</div></div>`
 }
 
 function renderRisk(risk: RiskRow[]): string {
@@ -668,7 +694,10 @@ function renderRisk(risk: RiskRow[]): string {
 async function buildHtml(input: ReportInput, artifacts: ArtifactStore): Promise<string> {
   const counts = countStatuses(input.cases)
   const overall = overallStatus(counts)
-  const reason = overallReason(input.cases)
+  const reason = overallReason(counts, input.cases.length)
+  const orderedCases = [...input.cases].sort(
+    (a, b) => CASE_PRIORITY.indexOf(statusOf(a)) - CASE_PRIORITY.indexOf(statusOf(b)),
+  )
   // Scalar values are escaped here. HTML slots come from the report renderers.
   const slots: Readonly<Record<string, string | number>> = {
     overall: escapeHtml(statusLabel(overall)),
@@ -676,9 +705,10 @@ async function buildHtml(input: ReportInput, artifacts: ArtifactStore): Promise<
     statusClass: statusClass(overall),
     reason: escapeHtml(reason),
     caseCount: input.cases.length,
+    triageHtml: renderTriage(orderedCases),
     metadataHtml: renderMeta(input.meta),
     distributionHtml: renderDistribution(counts),
-    casesHtml: renderCases(input.cases, artifacts),
+    casesHtml: renderCases(orderedCases, artifacts),
     riskCount: input.risk.length,
     riskHtml: renderRisk(input.risk),
     passCount: counts.PASS ?? 0,

@@ -185,7 +185,7 @@ describe("given a recorded case with a trace artifact, when the report builder b
       expect(html).toContain('src="data:image/png;base64,iVBORw=="')
       expect(html).toContain('src="data:image/jpeg;base64,/9j/"')
       expect(html).toContain("readable evidence")
-      expect(html).toContain('<details class="case-evidence" id="evidence-E2E-1" open>')
+      expect(html).not.toContain("กรณีที่ต้องตรวจสอบ")
       expect(html).toContain('<video controls preload="none"')
       expect(html).not.toContain('<details class="media-details">')
     } finally {
@@ -222,7 +222,10 @@ describe("given case ids, when the report assigns header colours, then each colo
         proof: "proof",
       })
       store.approveAll()
-      store.record("HOME-01", { actual: "a", checks: [{ name: "x", ok: false }] })
+      store.record("HOME-01", {
+        actual: "Home returned <503>",
+        checks: [{ name: "Expected HTTP 200", ok: false }],
+      })
 
       const builder = createReportBuilder(artifacts)
       const files = await builder.build({
@@ -243,6 +246,10 @@ describe("given case ids, when the report assigns header colours, then each colo
       expect(html.split(identityStyle).length - 1).toBe(2)
       expect(html).toContain('<span class="case-id">HOME-01</span>')
       expect(html).toContain('<span class="verdict fail">ไม่ผ่าน</span>')
+      expect(html).toContain('<a href="#case-HOME-01"><code>HOME-01</code>')
+      expect(html).toContain('<h3 class="case-title">Home returned &lt;503&gt;</h3>')
+      expect(html).toContain("ไม่มีหลักฐานแนบ")
+      expect(html).not.toContain('href="#evidence-HOME-01"')
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true })
     }
