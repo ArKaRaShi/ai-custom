@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-effects="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture Brief — Atmospheric Spatial Foundation Example</title>
+    <link rel="stylesheet" href="../tokens.css" />
+    <link rel="stylesheet" href="../foundation.css" />
+    <style>
+      .brief-shell {
+        width: min(820px, calc(100% - 2.5rem));
+        margin-inline: auto;
+        padding: var(--space-7) 0 var(--space-8);
+      }
+
+      .brief-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-7);
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .brief-title {
+        margin-bottom: var(--space-4);
+      }
+
+      .brief-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-5);
+        margin-top: var(--space-5);
+        padding: var(--space-4) var(--space-5);
+      }
+
+      .brief-prose {
+        margin-top: var(--space-7);
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .brief-prose h2 {
+        margin-top: var(--space-6);
+        margin-bottom: var(--space-1);
+      }
+
+      .brief-prose p {
+        margin: 0;
+      }
+
+      .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: var(--space-3);
+        font-size: var(--text-sm);
+      }
+
+      .spec-table th,
+      .spec-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-subtle);
+        text-align: left;
+      }
+
+      .spec-table th {
+        color: var(--color-ink-muted);
+        font-size: var(--text-xs);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="brief-shell">
+      <header class="brief-bar">
+        <a href="../showcase.html" class="t-xs">← Back to Foundation Showcase</a>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <span class="pill pill-success"><span class="pill-dot"></span>Accepted</span>
+          <button
+            type="button"
+            class="btn btn-subtle"
+            style="min-height: 30px; padding: 0 12px; font-size: 12px"
+            onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')"
+          >
+            Switch Theme
+          </button>
+        </div>
+      </header>
+
+      <h1 class="t-display brief-title" style="font-size: clamp(2.1rem, 4vw, 3.2rem)">
+        Single Visual Source of Truth Across Repository Skills
+      </h1>
+      <p class="t-lead">
+        All visual skills inherit semantic color, elevation, typography, and motion tokens from
+        <span class="t-mono">foundation/tokens.css</span> while keeping their own layout and domain
+        structure independent.
+      </p>
+
+      <div class="surface-base brief-meta">
+        <div>
+          <div class="t-xs">Mode</div>
+          <div class="t-sm" style="color: var(--color-ink-primary)">Read · Editorial Brief</div>
+        </div>
+        <div>
+          <div class="t-xs">Measure</div>
+          <div class="t-sm t-num" style="color: var(--color-ink-primary)">66ch</div>
+        </div>
+        <div>
+          <div class="t-xs">Contrast</div>
+          <div class="t-sm t-num" style="color: var(--color-ink-primary)">≥ 5.4:1 AA</div>
+        </div>
+      </div>
+
+      <article class="brief-prose">
+        <h2 class="t-h2">Why separate visual identity from composition</h2>
+        <p class="t-body">
+          A verification report, a slide deck, and an architecture diagram solve different tasks.
+          Forcing them into identical card grids creates friction; letting each invent its own
+          colors, font scales, and shadows fractures trust. Sharing tokens without dictating layout
+          gives every output the same calm, spatial craft.
+        </p>
+
+        <h2 class="t-h2">Inheritance boundaries</h2>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Owned By</th>
+              <th>Examples</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tokens &amp; Materials</td>
+              <td class="t-mono">foundation/tokens.css</td>
+              <td>Neutrals, accents, glass blur, shadows, easing curves</td>
+            </tr>
+            <tr>
+              <td>Base Primitives</td>
+              <td class="t-mono">foundation/foundation.css</td>
+              <td>Typography roles, buttons, pills, disclosures, SVG nodes</td>
+            </tr>
+            <tr>
+              <td>Composition &amp; Data</td>
+              <td class="t-mono">Each skill</td>
+              <td>Slide pacing, verification evidence layout, domain diagrams</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 class="t-h2">Supporting evidence</h2>
+        <div class="disclosure-list">
+          <details class="disclosure-row" open>
+            <summary>
+              <span>Zero external runtime dependencies</span>
+              <svg class="disclosure-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="disclosure-body">
+              Plain CSS custom properties work in standalone HTML files, bundled React renderers,
+              and offline ZIP archives without a build plugin.
+            </div>
+          </details>
+          <details class="disclosure-row">
+            <summary>
+              <span>Pure Structure fallback verified</span>
+              <svg class="disclosure-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="disclosure-body">
+              Removing backdrop blur, ambient lighting, and transitions leaves contrast, hierarchy,
+              and spacing intact.
+            </div>
+          </details>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

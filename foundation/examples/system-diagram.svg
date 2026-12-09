@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">Atmospheric Spatial Foundation — Token Propagation</title>
+  <desc id="desc">Architecture diagram showing foundation/tokens.css flowing into foundation.css and repository visual skills.</desc>
+  <defs>
+    <radialGradient id="aura-left" cx="22%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#6eb2ff" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#6eb2ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="aura-right" cx="84%" cy="80%" r="48%">
+      <stop offset="0%" stop-color="#e5aa5e" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#e5aa5e" stop-opacity="0" />
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6eb2ff" />
+    </marker>
+    <style>
+      .label { font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 13.5px; font-weight: 600; fill: #f2f4f8; }
+      .sub { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 10.5px; fill: #8490a3; }
+      .edge { fill: none; stroke: rgba(168, 178, 194, 0.45); stroke-width: 1.5; }
+      .edge-accent { fill: none; stroke: #6eb2ff; stroke-width: 1.75; marker-end: url(#arrow); }
+      .node { fill: #10131b; stroke: rgba(255, 255, 255, 0.14); stroke-width: 1.25; }
+      .node-primary { fill: #161b26; stroke: rgba(110, 178, 255, 0.45); stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="760" height="260" rx="20" fill="#090b10" />
+  <rect width="760" height="260" rx="20" fill="url(#aura-left)" />
+  <rect width="760" height="260" rx="20" fill="url(#aura-right)" />
+  <rect x="0.75" y="0.75" width="758.5" height="258.5" rx="19.25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+
+  <!-- Connectors -->
+  <path class="edge-accent" d="M 196 130 C 232 130, 232 130, 268 130" />
+  <path class="edge-accent" d="M 452 130 C 490 130, 490 60, 530 60" />
+  <path class="edge" d="M 452 130 C 490 130, 490 130, 530 130" />
+  <path class="edge" d="M 452 130 C 490 130, 490 200, 530 200" />
+
+  <!-- Source Node -->
+  <rect class="node-primary" x="28" y="92" width="168" height="76" rx="14" />
+  <text class="label" x="46" y="124">tokens.css</text>
+  <text class="sub" x="46" y="146">Single Source of Truth</text>
+
+  <!-- Foundation Layer Node -->
+  <rect class="node" x="272" y="92" width="180" height="76" rx="14" />
+  <text class="label" x="290" y="124">foundation.css</text>
+  <text class="sub" x="290" y="146">Materials · Type · UI</text>
+
+  <!-- Consumer Nodes -->
+  <rect class="node" x="534" y="28" width="198" height="60" rx="12" />
+  <text class="label" x="552" y="54">visual-companion</text>
+  <text class="sub" x="552" y="73">themes/foundation*.css</text>
+
+  <rect class="node" x="534" y="100" width="198" height="60" rx="12" />
+  <text class="label" x="552" y="126">Offline HTML Reports</text>
+  <text class="sub" x="552" y="145">Inlined · Pure Structure</text>
+
+  <rect class="node" x="534" y="172" width="198" height="60" rx="12" />
+  <text class="label" x="552" y="198">SVG Diagrams &amp; Charts</text>
+  <text class="sub" x="552" y="217">--viz-1 .. --viz-6</text>
+</svg>

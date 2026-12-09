@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Atmospheric Spatial Foundation — Design Tokens (Single Source of Truth)
+   Repository-wide default visual tokens for all skills producing visual outputs.
+   Supports: [data-theme="dark"] (default Nocturne), [data-theme="light"] (Daylight),
+   and [data-effects="off"] (Pure Structure mode for graceful degradation).
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 1. Color Palette — Restrained Mineral Neutrals (Nocturne) */
+  --color-canvas: #090b10;
+  --color-surface-inset: #06080c;
+  --color-surface-base: #10131b;
+  --color-surface-elevated: #161b26;
+  --color-surface-hover: #1d2331;
+
+  /* Foreground / Ink (WCAG AA/AAA verified on canvas & surfaces) */
+  --color-ink-primary: #f2f4f8;     /* ~17.2:1 on canvas */
+  --color-ink-secondary: #a8b2c2;   /* ~8.8:1 on canvas */
+  --color-ink-muted: #8490a3;       /* ~5.7:1 on canvas */
+  --color-ink-inverse: #090b10;
+
+  /* Signature Accents — Restrained Glacier & Warm Amber */
+  --color-accent: #6eb2ff;
+  --color-accent-hover: #8cc4ff;
+  --color-accent-soft: rgba(110, 178, 255, 0.14);
+  --color-accent-border: rgba(110, 178, 255, 0.34);
+  --color-accent-ink: #071322;
+
+  --color-highlight: #e5aa5e;
+  --color-highlight-soft: rgba(229, 170, 94, 0.14);
+
+  /* Semantic Colors */
+  --color-success: #4fd19b;
+  --color-success-soft: rgba(79, 209, 155, 0.13);
+  --color-warning: #ebb052;
+  --color-warning-soft: rgba(235, 176, 82, 0.14);
+  --color-danger: #f27474;
+  --color-danger-soft: rgba(242, 116, 116, 0.14);
+  --color-info: #6eb2ff;
+  --color-info-soft: rgba(110, 178, 255, 0.14);
+
+  /* 2. Material & Liquid Glass Surfaces */
+  --glass-bg: rgba(24, 30, 44, 0.56);
+  --glass-bg-strong: rgba(28, 35, 52, 0.74);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.035);
+  --glass-blur: 22px;
+  --glass-blur-strong: 32px;
+  --glass-saturate: 155%;
+  --glass-specular-top: rgba(255, 255, 255, 0.18);
+  --glass-specular-edge: rgba(255, 255, 255, 0.09);
+  --glass-inner-glow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+                      inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+
+  /* 3. Borders & Hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  /* 4. Atmospheric Lighting (Directional, Restrained) */
+  --light-ambient-primary: radial-gradient(
+    68% 52% at 22% 0%,
+    rgba(110, 178, 255, 0.14) 0%,
+    rgba(110, 178, 255, 0.03) 48%,
+    transparent 78%
+  );
+  --light-ambient-secondary: radial-gradient(
+    52% 46% at 84% 12%,
+    rgba(229, 170, 94, 0.085) 0%,
+    transparent 70%
+  );
+  --light-rim-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0) 42%
+  );
+
+  /* 5. Elevation & Spatial Depth Shadows */
+  --shadow-1: 0 2px 8px -2px rgba(0, 0, 0, 0.42),
+              0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 10px 28px -8px rgba(0, 0, 0, 0.52),
+              0 2px 6px -1px rgba(0, 0, 0, 0.34);
+  --shadow-3: 0 22px 54px -14px rgba(0, 0, 0, 0.64),
+              0 6px 16px -4px rgba(0, 0, 0, 0.4);
+  --shadow-glass: 0 16px 40px -12px rgba(0, 0, 0, 0.56),
+                  0 2px 8px -2px rgba(0, 0, 0, 0.35),
+                  var(--glass-inner-glow);
+
+  /* 6. Data Visualization & Diagram Palette (Perceptually Balanced) */
+  --viz-1: #6eb2ff;   /* Glacier */
+  --viz-2: #52c7a2;   /* Sage */
+  --viz-3: #e5aa5e;   /* Amber */
+  --viz-4: #a594ff;   /* Iris */
+  --viz-5: #eb7f7f;   /* Coral */
+  --viz-6: #8e9cb2;   /* Mineral Slate */
+  --viz-grid: rgba(255, 255, 255, 0.075);
+  --viz-axis: rgba(255, 255, 255, 0.16);
+  --viz-node-bg: #131824;
+  --viz-node-stroke: rgba(255, 255, 255, 0.18);
+  --viz-edge: rgba(168, 178, 194, 0.45);
+
+  /* 7. Browser Surfaces & Focus */
+  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-accent);
+  --selection-bg: rgba(110, 178, 255, 0.28);
+  --selection-ink: #ffffff;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+}
+
+/* ==========================================================================
+   Daylight Atelier Theme ([data-theme="light"])
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-canvas: #f4f6f9;
+  --color-surface-inset: #eaedf3;
+  --color-surface-base: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-hover: #f0f3f8;
+
+  --color-ink-primary: #101521;     /* ~17.5:1 on canvas */
+  --color-ink-secondary: #434e63;   /* ~7.8:1 on canvas */
+  --color-ink-muted: #59657b;       /* ~5.4:1 on canvas */
+  --color-ink-inverse: #ffffff;
+
+  --color-accent: #1c5be0;
+  --color-accent-hover: #1449bd;
+  --color-accent-soft: rgba(28, 91, 224, 0.1);
+  --color-accent-border: rgba(28, 91, 224, 0.3);
+  --color-accent-ink: #ffffff;
+
+  --color-highlight: #a8620a;
+  --color-highlight-soft: rgba(168, 98, 10, 0.1);
+
+  --color-success: #117a50;
+  --color-success-soft: rgba(17, 122, 80, 0.1);
+  --color-warning: #9e5c00;
+  --color-warning-soft: rgba(158, 92, 0, 0.11);
+  --color-danger: #c02a2a;
+  --color-danger-soft: rgba(192, 42, 42, 0.1);
+  --color-info: #1c5be0;
+  --color-info-soft: rgba(28, 91, 224, 0.1);
+
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-bg-subtle: rgba(16, 21, 33, 0.03);
+  --glass-specular-top: rgba(255, 255, 255, 0.96);
+  --glass-specular-edge: rgba(16, 21, 33, 0.08);
+  --glass-inner-glow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+                      inset 0 0 0 1px rgba(16, 21, 33, 0.06);
+
+  --border-subtle: rgba(16, 21, 33, 0.07);
+  --border-default: rgba(16, 21, 33, 0.12);
+  --border-strong: rgba(16, 21, 33, 0.22);
+
+  --light-ambient-primary: radial-gradient(
+    68% 52% at 22% 0%,
+    rgba(28, 91, 224, 0.085) 0%,
+    rgba(28, 91, 224, 0.02) 48%,
+    transparent 78%
+  );
+  --light-ambient-secondary: radial-gradient(
+    52% 46% at 84% 12%,
+    rgba(196, 126, 36, 0.07) 0%,
+    transparent 70%
+  );
+  --light-rim-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0) 42%
+  );
+
+  --shadow-1: 0 2px 6px -2px rgba(16, 21, 33, 0.07),
+              0 1px 2px 0 rgba(16, 21, 33, 0.05);
+  --shadow-2: 0 10px 26px -8px rgba(16, 21, 33, 0.1),
+              0 2px 6px -1px rgba(16, 21, 33, 0.06);
+  --shadow-3: 0 22px 48px -12px rgba(16, 21, 33, 0.14),
+              0 6px 16px -4px rgba(16, 21, 33, 0.07);
+  --shadow-glass: 0 14px 34px -10px rgba(16, 21, 33, 0.12),
+                  0 2px 8px -2px rgba(16, 21, 33, 0.06),
+                  var(--glass-inner-glow);
+
+  --viz-1: #1c5be0;
+  --viz-2: #117a50;
+  --viz-3: #b56a08;
+  --viz-4: #654ce0;
+  --viz-5: #c43b3b;
+  --viz-6: #59657b;
+  --viz-grid: rgba(16, 21, 33, 0.08);
+  --viz-axis: rgba(16, 21, 33, 0.2);
+  --viz-node-bg: #ffffff;
+  --viz-node-stroke: rgba(16, 21, 33, 0.18);
+  --viz-edge: rgba(67, 78, 99, 0.5);
+
+  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-accent);
+  --selection-bg: rgba(28, 91, 224, 0.16);
+  --selection-ink: #101521;
+  --scrollbar-thumb: rgba(16, 21, 33, 0.18);
+  --scrollbar-thumb-hover: rgba(16, 21, 33, 0.32);
+}
+
+/* ==========================================================================
+   Theme-Invariant Structural Tokens
+   ========================================================================== */
+:root {
+  /* Typography */
+  --font-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type Scale (Editorial Hierarchy) */
+  --text-display: clamp(2.625rem, 4.8vw, 4.35rem);
+  --text-h1: clamp(1.9rem, 3vw, 2.65rem);
+  --text-h2: clamp(1.375rem, 2vw, 1.75rem);
+  --text-h3: 1.125rem;
+  --text-body-lg: 1.0625rem;
+  --text-body: 0.96875rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.78125rem;
+
+  /* Line Heights & Tracking */
+  --leading-display: 1.04;
+  --leading-heading: 1.18;
+  --leading-body: 1.62;
+  --leading-compact: 1.38;
+  --tracking-display: -0.028em;
+  --tracking-heading: -0.018em;
+  --tracking-body: 0;
+  --tracking-mono: -0.01em;
+
+  /* Measure */
+  --measure-editorial: 66ch;
+  --measure-compact: 48ch;
+
+  /* Spacing Scale (4px base, editorial rhythm) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-7: 3rem;      /* 48px */
+  --space-8: 4.5rem;    /* 72px */
+  --space-9: 6.5rem;    /* 104px */
+
+  /* Radii (Spatial Concentricity) */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Motion — Natural Easing & Spatial Continuity */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --ease-silk: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+
+  --duration-instant: 110ms;
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --duration-slow: 460ms;
+
+  /* Spatial Z-Index Layers */
+  --z-base: 0;
+  --z-surface: 10;
+  --z-sticky: 30;
+  --z-floating: 50;
+  --z-overlay: 70;
+}
+
+/* ==========================================================================
+   Graceful Degradation — Pure Structure Mode & OS Accessibility Preferences
+   ========================================================================== */
+[data-effects="off"] {
+  --glass-bg: var(--color-surface-elevated);
+  --glass-bg-strong: var(--color-surface-elevated);
+  --glass-blur: 0px;
+  --glass-blur-strong: 0px;
+  --glass-saturate: 100%;
+  --light-ambient-primary: none;
+  --light-ambient-secondary: none;
+  --light-rim-sheen: none;
+  --shadow-glass: var(--shadow-1);
+  --duration-instant: 0ms;
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--color-surface-elevated);
+    --glass-bg-strong: var(--color-surface-elevated);
+    --glass-blur: 0px;
+    --glass-blur-strong: 0px;
+    --glass-saturate: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

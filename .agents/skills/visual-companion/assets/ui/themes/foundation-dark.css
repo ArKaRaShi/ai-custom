@@ -1,0 +1,30 @@
+/* foundation-dark: Atmospheric Spatial Foundation — Nocturne palette for visual-companion.
+   Synced with foundation/tokens.css ([data-theme="dark"]).
+   Activate with <html data-ui-theme="foundation-dark">; light partner is themes/foundation.css. */
+:root[data-ui-theme="foundation-dark"] {
+  color-scheme: dark;
+  --background: #090b10;
+  --foreground: #f2f4f8;
+  --card: #10131b;
+  --card-foreground: #f2f4f8;
+  --primary: #6eb2ff;
+  --primary-foreground: #071322;
+  --primary-2: #e5aa5e;
+  --secondary: #0f2920;
+  --secondary-foreground: #4fd19b;
+  --muted: #161b26;
+  --muted-foreground: #a8b2c2;
+  --subtle: #8490a3;
+  --accent: #142238;
+  --accent-foreground: #8cc4ff;
+  --destructive: #f27474;
+  --warning: #ebb052;
+  --success: #4fd19b;
+  --border: #222938;
+  --input: #636f85;
+  --ring: #6eb2ff;
+  --radius: 0.875rem;
+  --font-heading: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}

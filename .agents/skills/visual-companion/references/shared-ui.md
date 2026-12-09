@@ -4,6 +4,8 @@ Optional tokens and components shared by Explain, Presentation and Freestyle.
 
 ```text
 assets/ui/
+  themes/foundation.css       repository default (Atmospheric Spatial — Daylight); light only
+  themes/foundation-dark.css  repository default (Atmospheric Spatial — Nocturne); dark only
   themes/indigo.css    default (Explain's look): light + dark
   themes/paper.css     warm paper, orange accent; light only
   themes/paper-dark.css  dark only

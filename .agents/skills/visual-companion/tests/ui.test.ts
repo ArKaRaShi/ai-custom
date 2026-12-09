@@ -67,7 +67,7 @@ test("vague pointers and links to missing slides are warnings, never errors", as
 test("a light theme and its dark partner define the same tokens", () => {
   const tokens = (css: string): string[] => [...new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!))].sort();
   const read = (name: string): string => readFileSync(new URL(`../assets/ui/themes/${name}.css`, import.meta.url), "utf8");
-  for (const [light, dark] of [["paper", "paper-dark"], ["modern", "modern-dark"]] as const) {
+  for (const [light, dark] of [["foundation", "foundation-dark"], ["paper", "paper-dark"], ["modern", "modern-dark"]] as const) {
     const lightCss = read(light);
     const darkCss = read(dark);
     expect(tokens(darkCss), `${dark} vs ${light}`).toEqual(tokens(lightCss));
@@ -102,7 +102,7 @@ function contrast(a: Rgb, b: Rgb): number {
 test("every fixed-palette theme meets the quality floor: 4.5:1 for text and 3:1 for control borders", () => {
   const textPairs = [["--foreground", "--background"], ["--foreground", "--card"], ["--muted-foreground", "--background"], ["--muted-foreground", "--card"], ["--muted-foreground", "--muted"], ["--subtle", "--card"], ["--primary", "--card"], ["--primary-foreground", "--primary"], ["--destructive", "--card"], ["--warning", "--card"], ["--success", "--card"]] as const;
   const borderPairs = [["--input", "--card"], ["--input", "--background"]] as const;
-  for (const theme of ["paper", "paper-dark", "modern", "modern-dark"]) {
+  for (const theme of ["foundation", "foundation-dark", "paper", "paper-dark", "modern", "modern-dark"]) {
     const colours = themeColours(theme);
     for (const [fg, bg] of textPairs) {
       const ratio = contrast(colours[fg]!, colours[bg]!);

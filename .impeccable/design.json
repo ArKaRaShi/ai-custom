@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T11:10:00Z",
+  "title": "Design System: Atmospheric Spatial Foundation",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Glacier Blue",
+        "tonalRamp": ["#e7effe", "#8cc4ff", "#6eb2ff", "#1c5be0", "#1449bd"]
+      },
+      "highlight": {
+        "role": "accent",
+        "displayName": "Warm Amber",
+        "tonalRamp": ["#f7e1be", "#e5aa5e", "#a8620a"]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Nocturne Obsidian",
+        "tonalRamp": ["#06080c", "#090b10", "#10131b", "#161b26", "#1d2331"]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Daylight Alabaster",
+        "tonalRamp": ["#ffffff", "#f4f6f9", "#eaedf3", "#d9dfe9", "#788396"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Editorial Display",
+        "purpose": "Opening thesis headings using Source Serif 4 optical sizing."
+      },
+      "h1": {
+        "displayName": "Section Headline",
+        "purpose": "Primary section titles across showcases, briefs, and reports."
+      },
+      "h2": {
+        "displayName": "Sub-Section Title",
+        "purpose": "Compact grotesk headings for reading passages and panels."
+      },
+      "body": {
+        "displayName": "Body Copy",
+        "purpose": "UI labels and 66ch editorial reading paragraphs."
+      },
+      "mono": {
+        "displayName": "Technical Mono",
+        "purpose": "Strictly for CSS tokens, code identifiers, and tabular measurements."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-1",
+        "value": "0 2px 8px -2px rgba(0, 0, 0, 0.42), 0 1px 2px 0 rgba(0, 0, 0, 0.3)",
+        "purpose": "Resting separation for base surfaces and sliding thumbs."
+      },
+      {
+        "name": "shadow-2",
+        "value": "0 10px 28px -8px rgba(0, 0, 0, 0.52), 0 2px 6px -1px rgba(0, 0, 0, 0.34)",
+        "purpose": "Lifted interactive sheets and focused panels."
+      },
+      {
+        "name": "shadow-3",
+        "value": "0 22px 54px -14px rgba(0, 0, 0, 0.64), 0 6px 16px -4px rgba(0, 0, 0, 0.4)",
+        "purpose": "High-focus floating overlays."
+      },
+      {
+        "name": "shadow-glass",
+        "value": "0 16px 40px -12px rgba(0, 0, 0, 0.56), 0 2px 8px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05)",
+        "purpose": "Liquid Glass floating docks and spatial lenses with top specular highlight."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, reveals, and spatial depth transitions (460ms)."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.22, 1.18, 0.36, 1)",
+        "purpose": "Segmented control thumbs and tactile button presses (280ms)."
+      },
+      {
+        "name": "ease-silk",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Theme crossfades and hairline border transitions (280ms)."
+      },
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Fast micro-feedback and focus states (180ms)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "desktop", "value": "1160px" },
+      { "name": "tablet", "value": "980px" },
+      { "name": "mobile", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast pill action using Glacier Blue fill and deep ink text.",
+      "html": "<button class=\"ds-btn-primary\">Inspect Material Lab</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #6eb2ff; color: #071322; font: 500 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; box-shadow: 0 6px 18px -6px rgba(110,178,255,0.45); transition: background 180ms cubic-bezier(0.16,1,0.3,1), transform 110ms cubic-bezier(0.22,1.18,0.36,1); } .ds-btn-primary:hover { background: #8cc4ff; color: #071322; } .ds-btn-primary:active { transform: scale(0.975); }"
+    },
+    {
+      "name": "Liquid Glass Control",
+      "kind": "button",
+      "description": "Translucent spatial button with backdrop blur and top specular hairline.",
+      "html": "<button class=\"ds-btn-glass\">Verify Without Effects</button>",
+      "css": ".ds-btn-glass { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(24,30,44,0.56); color: #f2f4f8; border: 1px solid rgba(255,255,255,0.12); border-top-color: rgba(255,255,255,0.18); backdrop-filter: blur(14px) saturate(155%); font: 500 14px/1 -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; } .ds-btn-glass:hover { background: #1d2331; border-color: rgba(255,255,255,0.22); }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Semantic status badge pairing a dot with an explicit non-wrapping text label.",
+      "html": "<span class=\"ds-pill\"><span class=\"ds-pill-dot\"></span>Verified</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; background: rgba(79,209,155,0.13); color: #4fd19b; border: 1px solid rgba(79,209,155,0.26); font: 500 12.5px/1.2 -apple-system, BlinkMacSystemFont, sans-serif; } .ds-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }"
+    },
+    {
+      "name": "Progressive Disclosure Row",
+      "kind": "custom",
+      "description": "Native details row keeping dense evidence collapsed to a calm one-line summary.",
+      "html": "<details class=\"ds-disclosure\" open><summary>Shared token inheritance across skills</summary><div class=\"ds-disclosure-body\">Skills import foundation/tokens.css first and layer domain layout rules on top.</div></details>",
+      "css": ".ds-disclosure { border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); background: #161b26; color: #f2f4f8; font-family: -apple-system, BlinkMacSystemFont, sans-serif; } .ds-disclosure summary { padding: 12px 16px; cursor: pointer; font-size: 14px; font-weight: 500; } .ds-disclosure-body { padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,0.07); color: #a8b2c2; font-size: 14px; line-height: 1.62; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Atmospheric Spatial Studio",
+    "overview": "A unified visual foundation for every skill and tool in ai-custom producing visual outputs—combining translucent Liquid Glass materials, restrained directional lighting, editorial typography, and fluid spatial continuity. Visual identity stays centralized in foundation/tokens.css while each skill retains full compositional freedom.",
+    "keyCharacteristics": [
+      "Dual-theme Nocturne & Daylight Atelier palette with verified >= 5.4:1 contrast",
+      "Selective Liquid Glass reserved for floating chrome with specular top hairlines",
+      "Editorial Source Serif 4 + Schibsted Grotesk + JetBrains Mono hierarchy",
+      "Pure Structure graceful degradation via [data-effects='off']"
+    ],
+    "rules": [
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Every text/surface pair meets WCAG AA (>= 5.4:1 muted, >= 17:1 primary) and control borders meet >= 3:1 in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Editorial Rhythm Rule",
+        "body": "Headings always have more vertical space above than below, binding each title to the passage it introduces.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pure Structure Rule",
+        "body": "Removing blur, ambient gradients, and animation via [data-effects='off'] leaves contrast, spacing, and hierarchy intact.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do import foundation/tokens.css before layering skill-specific layout CSS.",
+      "Do pair every status color with an explicit text label.",
+      "Do theme browser surfaces (::selection, :focus-visible, scrollbars, tabular-nums).",
+      "Do verify every output under [data-effects='off']."
+    ],
+    "donts": [
+      "Don't apply Liquid Glass blur to dense body reading columns or nested cards.",
+      "Don't use gradient text, kickers/eyebrows above headings, or one-sided accent bars.",
+      "Don't force web-only glass or motion into SVG, print, or plain-text media.",
+      "Don't re-declare base neutrals, easing curves, or font stacks inside individual skills."
+    ]
+  }
+}

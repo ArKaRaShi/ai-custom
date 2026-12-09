@@ -1,0 +1,30 @@
+/* foundation: Atmospheric Spatial Foundation — Daylight Atelier palette for visual-companion.
+   Synced with foundation/tokens.css ([data-theme="light"]).
+   Activate with <html data-ui-theme="foundation">; dark partner is themes/foundation-dark.css. */
+:root[data-ui-theme="foundation"] {
+  color-scheme: light;
+  --background: #f4f6f9;
+  --foreground: #101521;
+  --card: #ffffff;
+  --card-foreground: #101521;
+  --primary: #1c5be0;
+  --primary-foreground: #ffffff;
+  --primary-2: #a8620a;
+  --secondary: #e7f6ef;
+  --secondary-foreground: #117a50;
+  --muted: #eaedf3;
+  --muted-foreground: #434e63;
+  --subtle: #59657b;
+  --accent: #e7effe;
+  --accent-foreground: #1449bd;
+  --destructive: #c02a2a;
+  --warning: #9e5c00;
+  --success: #117a50;
+  --border: #d9dfe9;
+  --input: #788396;
+  --ring: #1c5be0;
+  --radius: 0.875rem;
+  --font-heading: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}

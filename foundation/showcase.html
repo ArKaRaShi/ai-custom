@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-effects="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atmospheric Spatial Foundation — Visual Design System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./foundation.css" />
+    <style>
+      /* ====================================================================
+         Showcase Composition Styles (Uses Foundation Tokens Exclusively)
+         ==================================================================== */
+      .dock-wrap {
+        position: sticky;
+        top: var(--space-4);
+        z-index: var(--z-floating);
+        padding-top: var(--space-4);
+      }
+
+      .dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: 10px 14px 10px 18px;
+        border-radius: var(--radius-pill);
+      }
+
+      .dock-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--color-ink-primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: var(--text-sm);
+        letter-spacing: -0.01em;
+      }
+
+      .dock-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .dock-nav a {
+        color: var(--color-ink-secondary);
+        text-decoration: none;
+        font-size: var(--text-xs);
+        font-weight: 500;
+        padding: 6px 11px;
+        border-radius: var(--radius-pill);
+        transition:
+          color var(--duration-fast) var(--ease-silk),
+          background-color var(--duration-fast) var(--ease-silk);
+      }
+
+      .dock-nav a:hover {
+        color: var(--color-ink-primary);
+        background: var(--glass-bg-subtle);
+      }
+
+      .dock-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .dock-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background: var(--color-surface-elevated);
+        color: var(--color-ink-primary);
+        font-family: var(--font-sans);
+        font-size: var(--text-xs);
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background-color var(--duration-fast) var(--ease-silk),
+          border-color var(--duration-fast) var(--ease-silk),
+          color var(--duration-fast) var(--ease-silk);
+      }
+
+      .dock-btn:hover {
+        background: var(--color-surface-hover);
+        border-color: var(--border-strong);
+      }
+
+      .dock-btn[aria-pressed="true"] {
+        background: var(--color-accent-soft);
+        border-color: var(--color-accent-border);
+        color: var(--color-accent);
+      }
+
+      /* First Viewport — Asymmetric Editorial Spatial Stage */
+      .stage-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: var(--space-7);
+        align-items: center;
+        padding: var(--space-8) 0 var(--space-8);
+      }
+
+      .hero-copy {
+        display: grid;
+        gap: var(--space-5);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        padding-top: var(--space-2);
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-5);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .hero-meta-item {
+        display: grid;
+        gap: 2px;
+      }
+
+      .hero-meta-val {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--color-ink-primary);
+      }
+
+      /* Interactive 3D Spatial Depth Plane Preview */
+      .depth-stage {
+        position: relative;
+        min-height: 410px;
+        border-radius: var(--radius-xl);
+        padding: var(--space-5);
+        border: 1px solid var(--border-subtle);
+        background: var(--color-surface-inset);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .depth-aura {
+        position: absolute;
+        inset: -20%;
+        background:
+          radial-gradient(46% 42% at 28% 26%, rgba(110, 178, 255, 0.28), transparent 70%),
+          radial-gradient(42% 38% at 76% 70%, rgba(229, 170, 94, 0.2), transparent 72%);
+        pointer-events: none;
+        transition: opacity var(--duration-base) var(--ease-silk);
+      }
+
+      [data-theme="light"] .depth-aura {
+        background:
+          radial-gradient(46% 42% at 28% 26%, rgba(28, 91, 224, 0.16), transparent 70%),
+          radial-gradient(42% 38% at 76% 70%, rgba(196, 126, 36, 0.15), transparent 72%);
+      }
+
+      [data-effects="off"] .depth-aura {
+        opacity: 0;
+      }
+
+      .depth-viewport {
+        position: relative;
+        flex: 1;
+        min-height: 300px;
+        display: grid;
+        place-items: center;
+        perspective: 1000px;
+      }
+
+      .depth-stack {
+        position: relative;
+        width: min(360px, 100%);
+        height: 230px;
+        transform-style: preserve-3d;
+        transition: transform var(--duration-base) var(--ease-out-expo);
+      }
+
+      .plane {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        padding: var(--space-4) var(--space-5);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition:
+          transform var(--duration-base) var(--ease-out-expo),
+          box-shadow var(--duration-base) var(--ease-out-expo);
+      }
+
+      .plane-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      .plane-name {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--color-ink-primary);
+      }
+
+      .plane-canvas {
+        background: var(--color-canvas);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .plane-base {
+        background: var(--color-surface-base);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-1);
+      }
+
+      .plane-elevated {
+        background: var(--color-surface-elevated);
+        border: 1px solid var(--border-default);
+        box-shadow: var(--shadow-2);
+      }
+
+      .plane-glass {
+        background: var(--glass-bg);
+        background-image: var(--light-rim-sheen);
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        border: 1px solid var(--glass-specular-edge);
+        border-top-color: var(--glass-specular-top);
+        box-shadow: var(--shadow-glass);
+      }
+
+      .depth-controls {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .depth-slider-wrap {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        flex: 1;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        border-radius: var(--radius-pill);
+        background: var(--border-default);
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        border: 2px solid var(--color-canvas);
+        box-shadow: var(--shadow-1);
+      }
+
+      /* Section Rhythm — More space above headings than below */
+      .section {
+        padding: var(--space-8) 0 var(--space-6);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-6);
+        align-items: end;
+        margin-bottom: var(--space-6);
+      }
+
+      /* Material Lab */
+      .material-stage {
+        position: relative;
+        border-radius: var(--radius-xl);
+        padding: var(--space-6);
+        border: 1px solid var(--border-subtle);
+        background: var(--color-surface-inset);
+        overflow: hidden;
+      }
+
+      .material-backdrop {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(36% 62% at 18% 50%, rgba(110, 178, 255, 0.24), transparent 72%),
+          radial-gradient(32% 58% at 62% 28%, rgba(82, 199, 162, 0.16), transparent 72%),
+          radial-gradient(34% 62% at 86% 68%, rgba(229, 170, 94, 0.2), transparent 74%);
+        pointer-events: none;
+        transition: opacity var(--duration-base) var(--ease-silk);
+      }
+
+      [data-theme="light"] .material-backdrop {
+        background:
+          radial-gradient(36% 62% at 18% 50%, rgba(28, 91, 224, 0.15), transparent 72%),
+          radial-gradient(32% 58% at 62% 28%, rgba(17, 122, 80, 0.12), transparent 72%),
+          radial-gradient(34% 62% at 86% 68%, rgba(196, 126, 36, 0.14), transparent 74%);
+      }
+
+      [data-effects="off"] .material-backdrop {
+        opacity: 0;
+      }
+
+      .material-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+
+      .material-tile {
+        min-height: 168px;
+        padding: var(--space-4);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--space-4);
+      }
+
+      .elevation-strip {
+        margin-top: var(--space-5);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+      }
+
+      .elevation-sample {
+        padding: var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--color-surface-elevated);
+        border: 1px solid var(--border-subtle);
+        display: grid;
+        gap: 6px;
+      }
+
+      /* Color Architecture */
+      .color-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: var(--space-6);
+      }
+
+      .ramp-list {
+        display: grid;
+        gap: 2px;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .swatch-row {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: var(--space-4);
+        padding: 12px var(--space-4);
+        background: var(--color-surface-base);
+      }
+
+      .swatch-chip {
+        width: 44px;
+        height: 28px;
+        border-radius: var(--radius-xs);
+        border: 1px solid var(--border-default);
+      }
+
+      .semantic-panel {
+        display: grid;
+        gap: var(--space-4);
+        align-content: start;
+      }
+
+      .semantic-group {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .browser-surface-box {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      /* Typography & Spacing */
+      .type-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: var(--space-7);
+        align-items: start;
+      }
+
+      .type-specimen-list {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .type-row {
+        display: grid;
+        gap: 6px;
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .type-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .editorial-article {
+        padding: var(--space-6);
+      }
+
+      .editorial-article h3 {
+        margin-top: var(--space-6);
+        margin-bottom: var(--space-2);
+      }
+
+      .editorial-article h3:first-child {
+        margin-top: 0;
+      }
+
+      .editorial-article p {
+        margin: 0 0 var(--space-4);
+      }
+
+      .editorial-article p:last-child {
+        margin-bottom: 0;
+      }
+
+      .spacing-rail {
+        margin-top: var(--space-6);
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .spacing-row {
+        display: grid;
+        grid-template-columns: 96px 64px minmax(0, 1fr);
+        align-items: center;
+        gap: var(--space-4);
+      }
+
+      .spacing-bar {
+        height: 8px;
+        border-radius: var(--radius-pill);
+        background: var(--color-accent);
+        opacity: 0.85;
+      }
+
+      /* Motion Workbench */
+      .motion-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: var(--space-6);
+        align-items: start;
+      }
+
+      .motion-bench {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .motion-track-row {
+        display: grid;
+        gap: 8px;
+      }
+
+      .motion-track-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: var(--space-3);
+      }
+
+      .motion-rail {
+        position: relative;
+        height: 36px;
+        border-radius: var(--radius-pill);
+        background: var(--color-surface-inset);
+        border: 1px solid var(--border-subtle);
+        padding: 4px;
+        cursor: pointer;
+      }
+
+      .motion-puck {
+        width: 56px;
+        height: 26px;
+        border-radius: var(--radius-pill);
+        background: var(--color-accent);
+        box-shadow: var(--shadow-1);
+        transform: translateX(0);
+      }
+
+      .motion-rail[data-moved="true"] .motion-puck {
+        transform: translateX(calc(100% + 180px));
+      }
+
+      .segmented-demo {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      /* Primitives & Progressive Disclosure */
+      .primitives-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-6);
+        align-items: start;
+      }
+
+      .primitive-block {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-5);
+      }
+
+      .btn-cluster {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .icon-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-2);
+      }
+
+      .icon-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: var(--color-surface-inset);
+        border: 1px solid var(--border-subtle);
+        color: var(--color-ink-secondary);
+        font-size: var(--text-xs);
+      }
+
+      .icon-cell svg {
+        color: var(--color-ink-primary);
+      }
+
+      /* Diagrams & Data Visualization */
+      .viz-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: var(--space-6);
+        align-items: start;
+      }
+
+      .viz-panel {
+        padding: var(--space-5);
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .diagram-inspector {
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--color-surface-inset);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+
+      .bar-chart {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .bar-row {
+        display: grid;
+        gap: 6px;
+      }
+
+      .bar-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: var(--text-xs);
+      }
+
+      .bar-track {
+        height: 10px;
+        border-radius: var(--radius-pill);
+        background: var(--color-surface-inset);
+        border: 1px solid var(--border-subtle);
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: var(--radius-pill);
+        transition: width var(--duration-slow) var(--ease-out-expo);
+      }
+
+      /* Adaptation Matrix Table */
+      .matrix-wrap {
+        margin-top: var(--space-6);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: var(--color-surface-base);
+        overflow-x: auto;
+      }
+
+      .matrix {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--text-sm);
+        text-align: left;
+      }
+
+      .matrix th,
+      .matrix td {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+      }
+
+      .matrix th {
+        font-size: var(--text-xs);
+        font-weight: 600;
+        color: var(--color-ink-muted);
+        background: var(--color-surface-inset);
+      }
+
+      .matrix tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .footer {
+        padding: var(--space-7) 0 var(--space-8);
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-4);
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1.75px solid currentColor;
+        border-top-color: transparent;
+        animation: spin 720ms linear infinite;
+      }
+
+      [data-effects="off"] .spinner {
+        animation: none;
+      }
+
+      /* Responsive Breakpoints */
+      @media (max-width: 980px) {
+        .stage-hero,
+        .section-head,
+        .color-layout,
+        .type-layout,
+        .motion-layout,
+        .primitives-layout,
+        .viz-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .material-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .elevation-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dock-nav {
+          display: none;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .material-grid,
+        .elevation-strip,
+        .icon-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .motion-rail[data-moved="true"] .motion-puck {
+          transform: translateX(calc(100% + 96px));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Liquid Glass Navigation Dock -->
+    <div class="dock-wrap">
+      <div class="container">
+        <header class="dock surface-glass-strong" aria-label="Foundation navigation">
+          <a href="#top" class="dock-brand">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="15" height="15" rx="4.5" opacity="0.45" />
+              <rect x="5.5" y="5.5" width="9" height="9" rx="2.5" />
+            </svg>
+            <span>Foundation</span>
+          </a>
+
+          <nav class="dock-nav" aria-label="Sections">
+            <a href="#materials">Materials</a>
+            <a href="#color">Color</a>
+            <a href="#typography">Typography</a>
+            <a href="#motion">Motion</a>
+            <a href="#primitives">Primitives</a>
+            <a href="#diagrams">Diagrams</a>
+          </nav>
+
+          <div class="dock-controls">
+            <button
+              type="button"
+              class="dock-btn"
+              id="toggle-theme"
+              aria-pressed="false"
+              title="Switch between Nocturne dark and Daylight light themes"
+            >
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="4" />
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" />
+              </svg>
+              <span id="theme-label">Daylight</span>
+            </button>
+
+            <button
+              type="button"
+              class="dock-btn"
+              id="toggle-effects"
+              aria-pressed="false"
+              title="Strip glass, blur, ambient light, and motion to verify structural clarity"
+            >
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 10h14M10 3v14" />
+              </svg>
+              <span id="effects-label">Pure Structure</span>
+            </button>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <main id="top" class="container">
+      <!-- First Viewport: Thesis + Interactive Spatial Depth Preview -->
+      <section class="stage-hero" aria-label="Atmospheric Spatial Foundation overview">
+        <div class="hero-copy">
+          <h1 class="t-display">Atmospheric Spatial Foundation</h1>
+          <p class="t-lead">
+            A single visual source of truth for every skill in this repository—uniting translucent
+            Liquid Glass materials, restrained atmospheric illumination, editorial typography, and
+            fluid spatial motion across web views, standalone reports, and diagrams.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#materials" class="btn btn-primary">Inspect Material Lab</a>
+            <button type="button" class="btn btn-glass" id="hero-structure-btn">
+              Verify Without Effects
+            </button>
+          </div>
+
+          <div class="hero-meta">
+            <div class="hero-meta-item">
+              <span class="t-xs">Source of Truth</span>
+              <span class="hero-meta-val t-mono">foundation/tokens.css</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="t-xs">Contrast Floor</span>
+              <span class="hero-meta-val t-num">≥ 5.4:1 AA / AAA</span>
+            </div>
+            <div class="hero-meta-item">
+              <span class="t-xs">Dependencies</span>
+              <span class="hero-meta-val">Zero framework lock-in</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 4-Plane Spatial Depth Preview -->
+        <div class="depth-stage" aria-label="Interactive spatial elevation stack">
+          <div class="depth-aura" aria-hidden="true"></div>
+          <div class="depth-viewport">
+            <div class="depth-stack" id="depth-stack">
+              <div class="plane plane-canvas" data-plane="0">
+                <div class="plane-header">
+                  <span class="plane-name">Canvas</span>
+                  <span class="t-xs t-mono">--color-canvas</span>
+                </div>
+                <span class="t-xs">Ambient light ground</span>
+              </div>
+
+              <div class="plane plane-base" data-plane="1">
+                <div class="plane-header">
+                  <span class="plane-name">Base Surface</span>
+                  <span class="t-xs t-mono">.surface-base</span>
+                </div>
+                <span class="t-xs">Primary reading &amp; content plane</span>
+              </div>
+
+              <div class="plane plane-elevated" data-plane="2">
+                <div class="plane-header">
+                  <span class="plane-name">Elevated Sheet</span>
+                  <span class="t-xs t-mono">.surface-elevated</span>
+                </div>
+                <span class="t-xs">Interactive panels &amp; active disclosures</span>
+              </div>
+
+              <div class="plane plane-glass" data-plane="3">
+                <div class="plane-header">
+                  <span class="plane-name">Liquid Glass Lens</span>
+                  <span class="t-xs t-mono">.surface-glass</span>
+                </div>
+                <span class="t-xs">Floating chrome with specular rim &amp; backdrop blur</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="depth-controls">
+            <div class="depth-slider-wrap">
+              <label for="depth-slider" class="t-xs">Elevation Spread</label>
+              <input id="depth-slider" type="range" min="0" max="100" value="72" />
+            </div>
+            <span class="t-xs t-mono t-num" id="depth-readout">72%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Materials, Surfaces & Lighting -->
+      <section id="materials" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Surface, Material &amp; Lighting</h2>
+          <p class="t-body">
+            Depth is earned through tonal separation, selective backdrop blur, and subtle top-edge
+            specular hairlines. Glass is reserved for floating controls and lenses—never applied
+            indiscriminately to body text containers.
+          </p>
+        </div>
+
+        <div class="material-stage">
+          <div class="material-backdrop" aria-hidden="true"></div>
+          <div class="material-grid">
+            <article class="material-tile surface-inset">
+              <div>
+                <h3 class="t-h3">Inset</h3>
+                <p class="t-xs">Recessed wells, tracks, code blocks</p>
+              </div>
+              <span class="t-xs t-mono">.surface-inset</span>
+            </article>
+
+            <article class="material-tile surface-base">
+              <div>
+                <h3 class="t-h3">Base</h3>
+                <p class="t-xs">Grounded content &amp; editorial columns</p>
+              </div>
+              <span class="t-xs t-mono">.surface-base</span>
+            </article>
+
+            <article class="material-tile surface-elevated">
+              <div>
+                <h3 class="t-h3">Elevated</h3>
+                <p class="t-xs">Active rows, menus, focused cards</p>
+              </div>
+              <span class="t-xs t-mono">.surface-elevated</span>
+            </article>
+
+            <article class="material-tile surface-glass">
+              <div>
+                <h3 class="t-h3">Liquid Glass</h3>
+                <p class="t-xs">22px blur, 155% saturate, specular rim</p>
+              </div>
+              <span class="t-xs t-mono">.surface-glass</span>
+            </article>
+
+            <article class="material-tile surface-glass-strong">
+              <div>
+                <h3 class="t-h3">Glass Strong</h3>
+                <p class="t-xs">32px blur, floating docks &amp; overlays</p>
+              </div>
+              <span class="t-xs t-mono">.surface-glass-strong</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="elevation-strip" aria-label="Elevation shadow tokens">
+          <div class="elevation-sample" style="box-shadow: var(--shadow-1)">
+            <span class="t-h3">Elevation 1</span>
+            <span class="t-xs t-mono">--shadow-1</span>
+            <span class="t-xs">Resting separation</span>
+          </div>
+          <div class="elevation-sample" style="box-shadow: var(--shadow-2)">
+            <span class="t-h3">Elevation 2</span>
+            <span class="t-xs t-mono">--shadow-2</span>
+            <span class="t-xs">Lifted interactive sheets</span>
+          </div>
+          <div class="elevation-sample" style="box-shadow: var(--shadow-3)">
+            <span class="t-h3">Elevation 3</span>
+            <span class="t-xs t-mono">--shadow-3</span>
+            <span class="t-xs">High-focus floating dialogs</span>
+          </div>
+          <div class="elevation-sample surface-glass">
+            <span class="t-h3">Glass Shadow</span>
+            <span class="t-xs t-mono">--shadow-glass</span>
+            <span class="t-xs">Soft drop + inset specular rim</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Color & Semantic Architecture -->
+      <section id="color" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Restrained Color &amp; Semantics</h2>
+          <p class="t-body">
+            Mineral neutrals carry 90% of every interface so content and data breathe. Glacier blue
+            leads interactive focus, warm amber marks highlights, and semantic hues always pair with
+            explicit text labels.
+          </p>
+        </div>
+
+        <div class="color-layout">
+          <div class="ramp-list" aria-label="Neutral and accent color ramp">
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-canvas)"></span>
+              <span class="t-sm">Canvas</span>
+              <span class="t-xs t-mono">--color-canvas</span>
+              <span class="t-xs t-num">Ground</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-surface-base)"></span>
+              <span class="t-sm">Surface Base</span>
+              <span class="t-xs t-mono">--color-surface-base</span>
+              <span class="t-xs t-num">Layer 1</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-surface-elevated)"></span>
+              <span class="t-sm">Surface Elevated</span>
+              <span class="t-xs t-mono">--color-surface-elevated</span>
+              <span class="t-xs t-num">Layer 2</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-ink-primary)"></span>
+              <span class="t-sm">Ink Primary</span>
+              <span class="t-xs t-mono">--color-ink-primary</span>
+              <span class="t-xs t-num">17.2:1</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-ink-secondary)"></span>
+              <span class="t-sm">Ink Secondary</span>
+              <span class="t-xs t-mono">--color-ink-secondary</span>
+              <span class="t-xs t-num">8.8:1</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-ink-muted)"></span>
+              <span class="t-sm">Ink Muted</span>
+              <span class="t-xs t-mono">--color-ink-muted</span>
+              <span class="t-xs t-num">5.7:1</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-accent)"></span>
+              <span class="t-sm">Accent Glacier</span>
+              <span class="t-xs t-mono">--color-accent</span>
+              <span class="t-xs t-num">Primary</span>
+            </div>
+            <div class="swatch-row">
+              <span class="swatch-chip" style="background: var(--color-highlight)"></span>
+              <span class="t-sm">Highlight Amber</span>
+              <span class="t-xs t-mono">--color-highlight</span>
+              <span class="t-xs t-num">Secondary</span>
+            </div>
+          </div>
+
+          <div class="semantic-panel">
+            <div class="surface-base semantic-group">
+              <h3 class="t-h3">Semantic Status Pills</h3>
+              <div class="pill-row">
+                <span class="pill pill-success"><span class="pill-dot"></span>Verified</span>
+                <span class="pill pill-warning"><span class="pill-dot"></span>Pending Review</span>
+                <span class="pill pill-danger"><span class="pill-dot"></span>Blocked</span>
+                <span class="pill pill-info"><span class="pill-dot"></span>In Progress</span>
+                <span class="pill"><span class="pill-dot"></span>Archived</span>
+              </div>
+              <p class="t-xs">
+                Status colors never communicate alone; every badge pairs hue with a dot and explicit
+                label.
+              </p>
+            </div>
+
+            <div class="surface-base browser-surface-box">
+              <h3 class="t-h3">Themed Browser Surfaces</h3>
+              <p class="t-sm">
+                Drag to select this sentence to inspect <span class="t-mono">::selection</span>,
+                press <span class="t-mono">Tab</span> to test <span class="t-mono">--focus-ring</span>,
+                or read aligned tabular figures:
+                <strong class="t-num" style="color: var(--color-ink-primary)">14,820.50 ms</strong>.
+              </p>
+              <div>
+                <a href="#typography">Inspect underline offset &amp; hover response →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Editorial Typography & Spacing Rhythm -->
+      <section id="typography" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Editorial Typography &amp; Rhythm</h2>
+          <p class="t-body">
+            Source Serif 4 anchors display headings with optical contrast; Schibsted Grotesk keeps
+            interface copy crisp at small sizes; JetBrains Mono is reserved strictly for tokens,
+            code, and tabular measurements.
+          </p>
+        </div>
+
+        <div class="type-layout">
+          <div class="type-specimen-list">
+            <div class="type-row">
+              <span class="t-xs t-mono">Display · Source Serif 4 · clamp(2.625rem, 4.8vw, 4.35rem)</span>
+              <span class="t-display" style="font-size: clamp(2.1rem, 3.6vw, 3.1rem)">Clarity in depth</span>
+            </div>
+            <div class="type-row">
+              <span class="t-xs t-mono">Heading 1 · Source Serif 4 · clamp(1.9rem, 3vw, 2.65rem)</span>
+              <span class="t-h1">Spatial hierarchy without visual noise</span>
+            </div>
+            <div class="type-row">
+              <span class="t-xs t-mono">Heading 2 · Schibsted Grotesk 600 · clamp(1.375rem, 2vw, 1.75rem)</span>
+              <span class="t-h2">Compositional freedom across every output</span>
+            </div>
+            <div class="type-row">
+              <span class="t-xs t-mono">Body · Schibsted Grotesk 400 · 15.5px / 1.62 · max 66ch</span>
+              <span class="t-body">
+                Typography establishes order before a single border or shadow appears. Generous
+                leading and measured line length keep technical explanations effortless to scan.
+              </span>
+            </div>
+            <div class="type-row">
+              <span class="t-xs t-mono">Mono · JetBrains Mono 400 · Code &amp; Tokens only</span>
+              <span class="t-mono">--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);</span>
+            </div>
+          </div>
+
+          <article class="surface-base editorial-article" aria-label="Editorial spacing specimen">
+            <h3 class="t-h2">Reading measure &amp; vertical rhythm</h3>
+            <p class="t-body">
+              Notice how this passage uses more breathing room above a heading than below it. That
+              asymmetry binds each title visually to the paragraph it introduces while separating it
+              cleanly from the previous thought.
+            </p>
+            <h3 class="t-h3">Graceful degradation as a craft test</h3>
+            <p class="t-body">
+              Toggle <strong>Pure Structure</strong> in the top dock. When blur, ambient light, and
+              motion disappear, the typographic hierarchy, spacing rhythm, and contrast remain
+              complete—ensuring standalone reports and low-power environments never feel broken.
+            </p>
+          </article>
+        </div>
+
+        <div class="surface-base spacing-rail" aria-label="Spacing scale tokens">
+          <h3 class="t-h3">Spacing Scale (4px base)</h3>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-2</span>
+            <span class="t-xs t-num">8px</span>
+            <div class="spacing-bar" style="width: 8px"></div>
+          </div>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-4</span>
+            <span class="t-xs t-num">16px</span>
+            <div class="spacing-bar" style="width: 16px"></div>
+          </div>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-5</span>
+            <span class="t-xs t-num">24px</span>
+            <div class="spacing-bar" style="width: 24px"></div>
+          </div>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-6</span>
+            <span class="t-xs t-num">32px</span>
+            <div class="spacing-bar" style="width: 32px"></div>
+          </div>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-7</span>
+            <span class="t-xs t-num">48px</span>
+            <div class="spacing-bar" style="width: 48px"></div>
+          </div>
+          <div class="spacing-row">
+            <span class="t-xs t-mono">--space-8</span>
+            <span class="t-xs t-num">72px</span>
+            <div class="spacing-bar" style="width: 72px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Fluid Motion & Spatial Continuity -->
+      <section id="motion" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Fluid Motion &amp; Continuity</h2>
+          <p class="t-body">
+            Motion communicates spatial relationships and state changes—never loops or distracts.
+            Every transition respects <span class="t-mono">prefers-reduced-motion</span> and Pure
+            Structure mode.
+          </p>
+        </div>
+
+        <div class="motion-layout">
+          <div class="surface-base motion-bench">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+              <h3 class="t-h3">Easing Curve Workbench</h3>
+              <button type="button" class="btn btn-subtle" id="replay-motion">Trigger All Curves</button>
+            </div>
+
+            <div class="motion-track-row">
+              <div class="motion-track-head">
+                <span class="t-sm">Out Expo — entrances &amp; reveals</span>
+                <span class="t-xs t-mono">--ease-out-expo · 460ms</span>
+              </div>
+              <div class="motion-rail" data-curve="expo">
+                <div
+                  class="motion-puck"
+                  style="transition: transform var(--duration-slow) var(--ease-out-expo)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="motion-track-row">
+              <div class="motion-track-head">
+                <span class="t-sm">Spatial Spring — segmented thumbs &amp; toggles</span>
+                <span class="t-xs t-mono">--ease-spring · 280ms</span>
+              </div>
+              <div class="motion-rail" data-curve="spring">
+                <div
+                  class="motion-puck"
+                  style="transition: transform var(--duration-base) var(--ease-spring)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="motion-track-row">
+              <div class="motion-track-head">
+                <span class="t-sm">Silk — surface &amp; theme crossfades</span>
+                <span class="t-xs t-mono">--ease-silk · 280ms</span>
+              </div>
+              <div class="motion-rail" data-curve="silk">
+                <div
+                  class="motion-puck"
+                  style="transition: transform var(--duration-base) var(--ease-silk)"
+                ></div>
+              </div>
+            </div>
+
+            <div class="motion-track-row">
+              <div class="motion-track-head">
+                <span class="t-sm">Snap — micro-feedback &amp; focus</span>
+                <span class="t-xs t-mono">--ease-snap · 180ms</span>
+              </div>
+              <div class="motion-rail" data-curve="snap">
+                <div
+                  class="motion-puck"
+                  style="transition: transform var(--duration-fast) var(--ease-snap)"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-base segmented-demo">
+            <h3 class="t-h3">Spatial Segmented Control</h3>
+            <p class="t-sm">
+              A sliding elevated pill communicates continuity between sibling views without a harsh
+              tab jump.
+            </p>
+
+            <div class="segmented" id="demo-segmented" role="group" aria-label="Output mode">
+              <div class="segmented-thumb" aria-hidden="true"></div>
+              <button type="button" aria-pressed="true" data-desc="Interactive HTML pages with live glass and spatial motion.">
+                Web View
+              </button>
+              <button type="button" aria-pressed="false" data-desc="Self-contained offline HTML reports with inlined tokens and zero external font risk.">
+                Offline Report
+              </button>
+              <button type="button" aria-pressed="false" data-desc="Vector SVG architecture and flow diagrams styled by --viz-* semantic tokens.">
+                SVG Diagram
+              </button>
+            </div>
+
+            <p class="t-xs" id="segmented-readout">
+              Interactive HTML pages with live glass and spatial motion.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Visual Primitives, States & Progressive Disclosure -->
+      <section id="primitives" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Primitives &amp; Progressive Disclosure</h2>
+          <p class="t-body">
+            Controls carry clear visual weight, explicit interactive states, and consistent 1.6px
+            stroke SVG iconography. Complex lists stay collapsed to one-line summaries until opened.
+          </p>
+        </div>
+
+        <div class="primitives-layout">
+          <div class="surface-base primitive-block">
+            <div style="display: grid; gap: var(--space-3)">
+              <h3 class="t-h3">Action Hierarchy &amp; States</h3>
+              <div class="btn-cluster">
+                <button type="button" class="btn btn-primary">Primary Action</button>
+                <button type="button" class="btn btn-glass">Glass Control</button>
+                <button type="button" class="btn btn-subtle">Subtle</button>
+                <button type="button" class="btn btn-ghost">Ghost</button>
+                <button type="button" class="btn btn-danger">Revoke</button>
+              </div>
+              <div class="btn-cluster">
+                <button type="button" class="btn btn-subtle" disabled>Disabled</button>
+                <button type="button" class="btn btn-subtle" id="loading-demo-btn">
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Verifying…</span>
+                </button>
+              </div>
+            </div>
+
+            <div style="display: grid; gap: var(--space-3)">
+              <h3 class="t-h3">Iconography (1.6px Stroke Grid)</h3>
+              <div class="icon-strip">
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 3L2.5 7l7.5 4 7.5-4L10 3zM2.5 11l7.5 4 7.5-4M2.5 15l7.5 4 7.5-4" />
+                  </svg>
+                  <span>Layers</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="3.5" />
+                    <path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18" />
+                  </svg>
+                  <span>Light</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7" />
+                    <path d="M10 3v14" />
+                  </svg>
+                  <span>Contrast</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4 5h12M10 5v11M7 16h6" />
+                  </svg>
+                  <span>Type</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M3 14c3-7 6-9 14-9" />
+                    <circle cx="16" cy="5" r="1.5" />
+                  </svg>
+                  <span>Motion</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <rect x="2.5" y="3.5" width="5" height="5" rx="1.2" />
+                    <rect x="12.5" y="11.5" width="5" height="5" rx="1.2" />
+                    <path d="M7.5 6h3a2 2 0 0 1 2 2v3.5" />
+                  </svg>
+                  <span>Flow</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M4.5 10.5l3.5 3.5 7.5-8" />
+                  </svg>
+                  <span>Verify</span>
+                </div>
+                <div class="icon-cell">
+                  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M7.5 5l5 5-5 5" />
+                  </svg>
+                  <span>Disclose</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclosure-list" aria-label="Progressive disclosure examples">
+            <details class="disclosure-row" open>
+              <summary>
+                <span>Shared token inheritance across skills</span>
+                <svg class="disclosure-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <div class="disclosure-body">
+                Skills import <span class="t-mono">foundation/tokens.css</span> first, then layer
+                skill-specific layout rules on top. No skill re-declares base neutrals, contrast
+                pairs, or easing curves independently.
+              </div>
+            </details>
+
+            <details class="disclosure-row">
+              <summary>
+                <span>Offline standalone report bundling</span>
+                <svg class="disclosure-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <div class="disclosure-body">
+                Tools like <span class="t-mono">verification-report</span> inline the token subset
+                at build time and rely on the local serif/sans fallback stack so ZIP archives render
+                identically offline.
+              </div>
+            </details>
+
+            <details class="disclosure-row">
+              <summary>
+                <span>Extending without fragmenting identity</span>
+                <svg class="disclosure-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M7.5 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <div class="disclosure-body">
+                New skills may invent fresh layouts, diagrams, and domain components, while keeping
+                the shared canvas, surface tiers, ink contrast, and motion curves untouched.
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Data Visualization, Diagrams & Medium Adaptation -->
+      <section id="diagrams" class="section">
+        <div class="section-head">
+          <h2 class="t-h1">Diagrams &amp; Data Visualization</h2>
+          <p class="t-body">
+            Diagrams and charts share the same restrained palette and typographic clarity. Click any
+            node in the architecture flow to trace how tokens propagate across repository outputs.
+          </p>
+        </div>
+
+        <div class="viz-layout">
+          <div class="surface-base viz-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+              <h3 class="t-h3">Foundation Propagation Diagram</h3>
+              <span class="t-xs">Click a node to inspect</span>
+            </div>
+
+            <svg
+              class="foundation-diagram"
+              viewBox="0 0 620 220"
+              role="img"
+              aria-label="Diagram showing foundation tokens flowing into skills and rendered outputs"
+            >
+              <!-- Edges -->
+              <path class="d-edge" data-edge="tokens-css" d="M 150 110 C 185 110, 185 110, 220 110" />
+              <path class="d-edge" data-edge="css-vc" d="M 360 110 C 395 110, 395 56, 435 56" />
+              <path class="d-edge" data-edge="css-vr" d="M 360 110 C 395 110, 395 164, 435 164" />
+
+              <!-- Node 1 -->
+              <g class="d-node" data-node="tokens" data-active="true" tabindex="0" role="button">
+                <rect class="d-node-box" x="16" y="76" width="134" height="68" rx="12" />
+                <text class="d-node-title" x="32" y="106">tokens.css</text>
+                <text class="d-node-sub" x="32" y="126">Single source</text>
+              </g>
+
+              <!-- Node 2 -->
+              <g class="d-node" data-node="css" tabindex="0" role="button">
+                <rect class="d-node-box" x="220" y="76" width="140" height="68" rx="12" />
+                <text class="d-node-title" x="236" y="106">foundation.css</text>
+                <text class="d-node-sub" x="236" y="126">Materials + UI</text>
+              </g>
+
+              <!-- Node 3 -->
+              <g class="d-node" data-node="vc" tabindex="0" role="button">
+                <rect class="d-node-box" x="435" y="22" width="168" height="68" rx="12" />
+                <text class="d-node-title" x="451" y="52">visual-companion</text>
+                <text class="d-node-sub" x="451" y="72">Explain · Slides · Web</text>
+              </g>
+
+              <!-- Node 4 -->
+              <g class="d-node" data-node="vr" tabindex="0" role="button">
+                <rect class="d-node-box" x="435" y="130" width="168" height="68" rx="12" />
+                <text class="d-node-title" x="451" y="160">verification-report</text>
+                <text class="d-node-sub" x="451" y="180">Offline HTML + ZIP</text>
+              </g>
+            </svg>
+
+            <div class="diagram-inspector">
+              <span class="t-sm" id="diagram-caption">
+                <strong>tokens.css</strong> — Defines dual-theme color, glass, elevation, type,
+                motion, and viz custom properties.
+              </span>
+              <span class="pill pill-info">Active Node</span>
+            </div>
+          </div>
+
+          <div class="surface-base viz-panel">
+            <h3 class="t-h3">Data Visualization Palette</h3>
+            <p class="t-xs">
+              Six perceptually balanced categorical series tokens with aligned tabular figures.
+            </p>
+
+            <div class="bar-chart" aria-label="Visual token coverage by surface category">
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Color &amp; Contrast Tokens</span>
+                  <span class="t-mono t-num">100%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 100%; background: var(--viz-1)"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Material &amp; Glass Layers</span>
+                  <span class="t-mono t-num">92%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 92%; background: var(--viz-2)"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Typography &amp; Measure</span>
+                  <span class="t-mono t-num">96%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 96%; background: var(--viz-3)"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Spatial Motion Grammar</span>
+                  <span class="t-mono t-num">84%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 84%; background: var(--viz-4)"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Offline Medium Adaptation</span>
+                  <span class="t-mono t-num">88%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 88%; background: var(--viz-5)"></div>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>Accessibility &amp; Reduced Motion</span>
+                  <span class="t-mono t-num">100%</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 100%; background: var(--viz-6)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium Adaptation Matrix -->
+        <div class="matrix-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>Output Medium</th>
+                <th>Glass &amp; Lighting</th>
+                <th>Typography</th>
+                <th>Motion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Interactive Web (visual-companion)</strong></td>
+                <td>Full Liquid Glass on floating chrome; directional canvas aura</td>
+                <td>Source Serif 4 + Schibsted Grotesk + JetBrains Mono</td>
+                <td>Full spatial spring &amp; expo curves</td>
+              </tr>
+              <tr>
+                <td><strong>Standalone Offline HTML (verification-report)</strong></td>
+                <td>Inlined tokens; solid elevated sheets + hairline borders</td>
+                <td>System serif/sans fallback stack, identical scale &amp; measure</td>
+                <td>Subtle state transitions only</td>
+              </tr>
+              <tr>
+                <td><strong>SVG Diagrams &amp; Charts</strong></td>
+                <td>Opaque <span class="t-mono">--viz-node-bg</span> with <span class="t-mono">--viz-node-stroke</span></td>
+                <td>Sans 13px labels + Mono 10.5px annotations</td>
+                <td>Optional node focus transitions</td>
+              </tr>
+              <tr>
+                <td><strong>Pure Structure / Reduced Motion</strong></td>
+                <td>Blur &amp; gradients disabled via <span class="t-mono">[data-effects="off"]</span></td>
+                <td>Unchanged hierarchy and ≥ 5.4:1 contrast</td>
+                <td>0ms instant state updates</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span class="t-xs">Atmospheric Spatial Foundation · Single Source of Truth for ai-custom</span>
+        <span class="t-xs t-mono">foundation/tokens.css · foundation/foundation.css</span>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+
+        // 1. Theme Toggle (Nocturne Dark <-> Daylight Light)
+        const themeBtn = document.getElementById("toggle-theme");
+        const themeLabel = document.getElementById("theme-label");
+        function setTheme(next) {
+          root.setAttribute("data-theme", next);
+          const isLight = next === "light";
+          themeBtn.setAttribute("aria-pressed", String(isLight));
+          themeLabel.textContent = isLight ? "Nocturne" : "Daylight";
+        }
+        themeBtn.addEventListener("click", () => {
+          setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+
+        // 2. Pure Structure Toggle (Effects On <-> Off)
+        const effectsBtn = document.getElementById("toggle-effects");
+        const effectsLabel = document.getElementById("effects-label");
+        const heroStructureBtn = document.getElementById("hero-structure-btn");
+        function toggleEffects() {
+          const isOff = root.getAttribute("data-effects") === "off";
+          const next = isOff ? "on" : "off";
+          root.setAttribute("data-effects", next);
+          const pure = next === "off";
+          effectsBtn.setAttribute("aria-pressed", String(pure));
+          effectsLabel.textContent = pure ? "Restore Effects" : "Pure Structure";
+          heroStructureBtn.textContent = pure ? "Restore Glass & Light" : "Verify Without Effects";
+        }
+        effectsBtn.addEventListener("click", toggleEffects);
+        heroStructureBtn.addEventListener("click", toggleEffects);
+
+        // 3. Interactive 4-Plane Spatial Depth Stack
+        const slider = document.getElementById("depth-slider");
+        const readout = document.getElementById("depth-readout");
+        const stack = document.getElementById("depth-stack");
+        const planes = Array.from(stack.querySelectorAll(".plane"));
+
+        function updateDepth(val) {
+          const t = val / 100;
+          readout.textContent = `${val}%`;
+          const rotX = 16 * t;
+          const rotY = -12 * t;
+          stack.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+
+          planes.forEach((plane, idx) => {
+            const offset = (idx - 1.5) * 34 * t;
+            const shiftY = (1.5 - idx) * 20 * t;
+            const shiftX = (idx - 1.5) * 14 * t;
+            plane.style.transform = `translate3d(${shiftX}px, ${shiftY}px, ${offset}px)`;
+          });
+        }
+        slider.addEventListener("input", (e) => updateDepth(Number(e.target.value)));
+        updateDepth(Number(slider.value));
+
+        // 4. Motion Curve Workbench
+        const rails = Array.from(document.querySelectorAll(".motion-rail"));
+        const replayBtn = document.getElementById("replay-motion");
+        rails.forEach((rail) => {
+          rail.addEventListener("click", () => {
+            const moved = rail.getAttribute("data-moved") === "true";
+            rail.setAttribute("data-moved", String(!moved));
+          });
+        });
+        replayBtn.addEventListener("click", () => {
+          const anyUnmoved = rails.some((r) => r.getAttribute("data-moved") !== "true");
+          rails.forEach((r) => r.setAttribute("data-moved", String(anyUnmoved)));
+        });
+
+        // 5. Spatial Segmented Control with Sliding Thumb
+        const seg = document.getElementById("demo-segmented");
+        const segButtons = Array.from(seg.querySelectorAll("button"));
+        const segThumb = seg.querySelector(".segmented-thumb");
+        const segReadout = document.getElementById("segmented-readout");
+
+        function positionThumb(activeBtn) {
+          const segRect = seg.getBoundingClientRect();
+          const btnRect = activeBtn.getBoundingClientRect();
+          segThumb.style.width = `${btnRect.width}px`;
+          segThumb.style.transform = `translateX(${btnRect.left - segRect.left - 3}px)`;
+        }
+
+        segButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            segButtons.forEach((b) => b.setAttribute("aria-pressed", "false"));
+            btn.setAttribute("aria-pressed", "true");
+            positionThumb(btn);
+            segReadout.textContent = btn.dataset.desc;
+          });
+        });
+        window.addEventListener("resize", () => {
+          const current = seg.querySelector('button[aria-pressed="true"]');
+          if (current) positionThumb(current);
+        });
+        requestAnimationFrame(() => positionThumb(segButtons[0]));
+
+        // 6. Interactive SVG Diagram Propagation Inspector
+        const nodeInfo = {
+          tokens: {
+            edges: ["tokens-css"],
+            text: "<strong>tokens.css</strong> — Defines dual-theme color, glass, elevation, type, motion, and viz custom properties."
+          },
+          css: {
+            edges: ["tokens-css", "css-vc", "css-vr"],
+            text: "<strong>foundation.css</strong> — Supplies base typography, material surfaces, interactive controls, and diagram primitives."
+          },
+          vc: {
+            edges: ["tokens-css", "css-vc"],
+            text: "<strong>visual-companion</strong> — Inherits full interactive glass, spatial motion, and diagram grammar for browser views."
+          },
+          vr: {
+            edges: ["tokens-css", "css-vr"],
+            text: "<strong>verification-report</strong> — Consumes the shared tokens inlined for crisp, dependency-free offline HTML reports."
+          }
+        };
+
+        const dNodes = Array.from(document.querySelectorAll(".d-node"));
+        const dEdges = Array.from(document.querySelectorAll(".d-edge"));
+        const dCaption = document.getElementById("diagram-caption");
+
+        function activateNode(key) {
+          dNodes.forEach((n) => n.setAttribute("data-active", String(n.dataset.node === key)));
+          const info = nodeInfo[key];
+          dEdges.forEach((e) =>
+            e.setAttribute("data-active", String(info.edges.includes(e.dataset.edge)))
+          );
+          dCaption.innerHTML = info.text;
+        }
+
+        dNodes.forEach((n) => {
+          n.addEventListener("click", () => activateNode(n.dataset.node));
+          n.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              activateNode(n.dataset.node);
+            }
+          });
+        });
+        activateNode("tokens");
+      })();
+    </script>
+  </body>
+</html>
