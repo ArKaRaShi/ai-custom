@@ -1,3 +1,8 @@
+export interface HighlightBadgePayload {
+  text: string
+  tone: "info" | "success" | "warning" | "error"
+}
+
 export interface HighlightPayload {
   x: number
   y: number
@@ -8,6 +13,17 @@ export interface HighlightPayload {
   color: string
   labelBelow: boolean
   labelAlignRight: boolean
+  badge: HighlightBadgePayload | undefined
+}
+
+export interface CaptionPayload {
+  text: string | null
+  tag: string | undefined
+}
+
+export interface SmoothScrollPayload {
+  deltaY: number
+  durationMs: number
 }
 
 export function installStageOverlaysInPage(): void {
@@ -59,6 +75,50 @@ export function installStageOverlaysInPage(): void {
         "  white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;",
         "  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35); pointer-events: none;",
         "}",
+        "#pw-stage-badge {",
+        "  position: absolute; display: none; padding: 4px 11px; border-radius: 9999px;",
+        "  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;",
+        "  font-size: 12px; font-weight: 700; line-height: 1.4; color: #ffffff;",
+        "  white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis;",
+        "  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.4); pointer-events: none;",
+        "}",
+        "#pw-stage-caption {",
+        "  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);",
+        "  display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 48px);",
+        "  padding: 8px 16px; border-radius: 9999px;",
+        "  background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.3);",
+        "  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);",
+        "  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;",
+        "  font-size: 13px; font-weight: 500; color: #f8fafc;",
+        "  pointer-events: none; z-index: 2147483645; opacity: 0; transition: opacity 0.2s ease;",
+        "}",
+        "#pw-stage-caption-tag {",
+        "  display: none; padding: 2px 8px; border-radius: 9999px;",
+        "  background: #38bdf8; color: #0f172a; font-size: 11px; font-weight: 800;",
+        "  letter-spacing: 0.04em; white-space: nowrap;",
+        "}",
+        "#pw-stage-caption-text {",
+        "  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+        "}",
+        "#pw-stage-keys {",
+        "  position: fixed; bottom: 112px; right: 24px;",
+        "  display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;",
+        "  border-radius: 10px; background: rgba(15, 23, 42, 0.94);",
+        "  border: 1px solid rgba(148, 163, 184, 0.35);",
+        "  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.45);",
+        "  pointer-events: none; z-index: 2147483645; opacity: 0; transform: translateY(8px);",
+        "  transition: opacity 0.16s ease, transform 0.16s ease;",
+        "}",
+        "#pw-stage-keys kbd {",
+        "  display: inline-flex; align-items: center; justify-content: center;",
+        "  min-width: 26px; height: 26px; padding: 0 8px; border-radius: 6px;",
+        "  background: #1e293b; border: 1px solid #475569; border-bottom-width: 3px;",
+        "  color: #f8fafc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;",
+        "  font-size: 13px; font-weight: 700;",
+        "}",
+        ".pw-stage-key-sep {",
+        "  color: #94a3b8; font-size: 12px; font-weight: 700;",
+        "}",
       ].join("\n")
       const styleParent = document.head ?? document.body
       styleParent.appendChild(style)
@@ -75,8 +135,43 @@ export function installStageOverlaysInPage(): void {
       label.setAttribute("aria-hidden", "true")
       label.setAttribute("role", "presentation")
 
+      const badge = document.createElement("div")
+      badge.id = "pw-stage-badge"
+      badge.setAttribute("aria-hidden", "true")
+      badge.setAttribute("role", "presentation")
+
       highlight.appendChild(label)
+      highlight.appendChild(badge)
       document.body.appendChild(highlight)
+    }
+
+    if (document.getElementById("pw-stage-caption") === null) {
+      const caption = document.createElement("div")
+      caption.id = "pw-stage-caption"
+      caption.setAttribute("aria-hidden", "true")
+      caption.setAttribute("role", "presentation")
+
+      const tag = document.createElement("span")
+      tag.id = "pw-stage-caption-tag"
+      tag.setAttribute("aria-hidden", "true")
+      tag.setAttribute("role", "presentation")
+
+      const text = document.createElement("span")
+      text.id = "pw-stage-caption-text"
+      text.setAttribute("aria-hidden", "true")
+      text.setAttribute("role", "presentation")
+
+      caption.appendChild(tag)
+      caption.appendChild(text)
+      document.body.appendChild(caption)
+    }
+
+    if (document.getElementById("pw-stage-keys") === null) {
+      const keys = document.createElement("div")
+      keys.id = "pw-stage-keys"
+      keys.setAttribute("aria-hidden", "true")
+      keys.setAttribute("role", "presentation")
+      document.body.appendChild(keys)
     }
 
     const cursor = document.createElement("div")
@@ -122,6 +217,13 @@ export function installStageOverlaysInPage(): void {
 }
 
 export function applyHighlightInPage(payload: HighlightPayload): void {
+  const BADGE_COLORS: Record<"info" | "success" | "warning" | "error", string> = {
+    info: "#0369a1",
+    success: "#15803d",
+    warning: "#b45309",
+    error: "#b91c1c",
+  }
+
   const el = document.getElementById("pw-stage-highlight")
   if (el === null) {
     return
@@ -138,30 +240,55 @@ export function applyHighlightInPage(payload: HighlightPayload): void {
   el.style.opacity = "1"
 
   const labelEl = document.getElementById("pw-stage-highlight-label")
-  if (labelEl === null) {
-    return
+  if (labelEl !== null) {
+    if (payload.label !== undefined && payload.label.length > 0) {
+      labelEl.textContent = payload.label
+      labelEl.style.display = "block"
+      labelEl.style.background = payload.color
+      if (payload.labelBelow) {
+        labelEl.style.top = "calc(100% + 10px)"
+        labelEl.style.bottom = "auto"
+      } else {
+        labelEl.style.bottom = "calc(100% + 10px)"
+        labelEl.style.top = "auto"
+      }
+      if (payload.labelAlignRight) {
+        labelEl.style.right = "0"
+        labelEl.style.left = "auto"
+      } else {
+        labelEl.style.left = "0"
+        labelEl.style.right = "auto"
+      }
+    } else {
+      labelEl.textContent = ""
+      labelEl.style.display = "none"
+    }
   }
-  if (payload.label !== undefined && payload.label.length > 0) {
-    labelEl.textContent = payload.label
-    labelEl.style.display = "block"
-    labelEl.style.background = payload.color
-    if (payload.labelBelow) {
-      labelEl.style.top = "calc(100% + 10px)"
-      labelEl.style.bottom = "auto"
+
+  const badgeEl = document.getElementById("pw-stage-badge")
+  if (badgeEl !== null) {
+    if (payload.badge !== undefined && payload.badge.text.trim().length > 0) {
+      badgeEl.textContent = payload.badge.text
+      badgeEl.style.display = "block"
+      badgeEl.style.background = BADGE_COLORS[payload.badge.tone]
+      if (payload.labelBelow) {
+        badgeEl.style.top = "calc(100% + 10px)"
+        badgeEl.style.bottom = "auto"
+      } else {
+        badgeEl.style.bottom = "calc(100% + 10px)"
+        badgeEl.style.top = "auto"
+      }
+      if (payload.labelAlignRight) {
+        badgeEl.style.left = "0"
+        badgeEl.style.right = "auto"
+      } else {
+        badgeEl.style.right = "0"
+        badgeEl.style.left = "auto"
+      }
     } else {
-      labelEl.style.bottom = "calc(100% + 10px)"
-      labelEl.style.top = "auto"
+      badgeEl.textContent = ""
+      badgeEl.style.display = "none"
     }
-    if (payload.labelAlignRight) {
-      labelEl.style.right = "0"
-      labelEl.style.left = "auto"
-    } else {
-      labelEl.style.left = "0"
-      labelEl.style.right = "auto"
-    }
-  } else {
-    labelEl.textContent = ""
-    labelEl.style.display = "none"
   }
 }
 
@@ -176,4 +303,96 @@ export function clearHighlightInPage(): void {
     labelEl.style.display = "none"
     labelEl.textContent = ""
   }
+  const badgeEl = document.getElementById("pw-stage-badge")
+  if (badgeEl !== null) {
+    badgeEl.style.display = "none"
+    badgeEl.textContent = ""
+  }
+}
+
+export function applyCaptionInPage(payload: CaptionPayload): void {
+  const capEl = document.getElementById("pw-stage-caption")
+  const tagEl = document.getElementById("pw-stage-caption-tag")
+  const textEl = document.getElementById("pw-stage-caption-text")
+  if (capEl === null || tagEl === null || textEl === null) {
+    return
+  }
+  if (payload.text === null) {
+    capEl.style.opacity = "0"
+    tagEl.style.display = "none"
+    tagEl.textContent = ""
+    textEl.textContent = ""
+    return
+  }
+  if (payload.tag !== undefined && payload.tag.trim().length > 0) {
+    tagEl.textContent = payload.tag
+    tagEl.style.display = "inline-flex"
+  } else {
+    tagEl.textContent = ""
+    tagEl.style.display = "none"
+  }
+  textEl.textContent = payload.text
+  capEl.style.opacity = "1"
+}
+
+export function showKeysInPage(keys: string[]): void {
+  const keysEl = document.getElementById("pw-stage-keys")
+  if (keysEl === null) {
+    return
+  }
+  keysEl.replaceChildren()
+  for (let i = 0; i < keys.length; i += 1) {
+    const keyLabel = keys[i]
+    if (keyLabel === undefined) {
+      continue
+    }
+    if (i > 0) {
+      const sep = document.createElement("span")
+      sep.className = "pw-stage-key-sep"
+      sep.setAttribute("aria-hidden", "true")
+      sep.setAttribute("role", "presentation")
+      sep.textContent = "+"
+      keysEl.appendChild(sep)
+    }
+    const kbd = document.createElement("kbd")
+    kbd.setAttribute("aria-hidden", "true")
+    kbd.setAttribute("role", "presentation")
+    kbd.textContent = keyLabel
+    keysEl.appendChild(kbd)
+  }
+  keysEl.style.opacity = "1"
+  keysEl.style.transform = "translateY(0)"
+}
+
+export function hideKeysInPage(): void {
+  const keysEl = document.getElementById("pw-stage-keys")
+  if (keysEl !== null) {
+    keysEl.style.opacity = "0"
+    keysEl.style.transform = "translateY(8px)"
+  }
+}
+
+export function smoothScrollInPage(payload: SmoothScrollPayload): Promise<void> {
+  const startY = window.scrollY
+  const targetY = Math.max(0, startY + payload.deltaY)
+  if (payload.durationMs <= 0 || Math.abs(targetY - startY) < 1) {
+    window.scrollTo(0, targetY)
+    return Promise.resolve()
+  }
+  const delta = targetY - startY
+  const start = performance.now()
+  return new Promise((resolve) => {
+    const tick = (now: number): void => {
+      const progress = Math.min(1, (now - start) / payload.durationMs)
+      const eased =
+        progress < 0.5 ? 4 * progress * progress * progress : 1 - (-2 * progress + 2) ** 3 / 2
+      window.scrollTo(0, startY + delta * eased)
+      if (progress < 1) {
+        requestAnimationFrame(tick)
+      } else {
+        resolve()
+      }
+    }
+    requestAnimationFrame(tick)
+  })
 }

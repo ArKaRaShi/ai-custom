@@ -70,6 +70,42 @@ export function computeHighlightLayout(
   }
 }
 
+const KEY_LABELS: Record<string, string> = {
+  Meta: "⌘",
+  Control: "Ctrl",
+  ControlOrMeta: "⌘",
+  Alt: "Alt",
+  Shift: "⇧",
+  Escape: "Esc",
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+  Backspace: "⌫",
+  Delete: "Del",
+  Enter: "Enter",
+  Tab: "Tab",
+  Space: "Space",
+}
+
+export function formatKeyCaps(key: string): string[] {
+  const trimmed = key.trim()
+  if (trimmed === "+") {
+    return ["+"]
+  }
+  const parts = trimmed.endsWith("++")
+    ? [...trimmed.slice(0, -2).split("+"), "+"]
+    : trimmed.split("+")
+  return parts
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .map((part) => KEY_LABELS[part] ?? part)
+}
+
+export function computeScrollDeltaY(box: StageBoundingBox, viewportHeight: number): number {
+  return Math.round(box.y + box.height / 2 - viewportHeight / 2)
+}
+
 export function computeTypingDelay(
   length: number,
   typingDelayMs: number,

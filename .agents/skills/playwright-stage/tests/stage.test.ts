@@ -19,6 +19,7 @@ interface FakePageHandle {
   mouseDownCount: number
   mouseUpCount: number
   dblclicks: { x: number; y: number }[]
+  keyboardPresses: string[]
   waits: number[]
   actionLog: string[]
 }
@@ -39,6 +40,7 @@ function createFakePage(options?: {
   const evaluations: RecordedEvaluation[] = []
   const mouseMoves: { x: number; y: number }[] = []
   const dblclicks: { x: number; y: number }[] = []
+  const keyboardPresses: string[] = []
   const waits: number[] = []
   const actionLog: string[] = []
   let mouseDownCount = 0
@@ -69,12 +71,18 @@ function createFakePage(options?: {
         actionLog.push("mouse.dblclick")
       },
     },
+    keyboard: {
+      press: async (key: string) => {
+        keyboardPresses.push(key)
+        actionLog.push(`keyboard.press:${key}`)
+      },
+    },
     waitForTimeout: async (timeout: number) => {
       waits.push(timeout)
     },
     viewportSize: () =>
       options && "viewport" in options ? (options.viewport ?? null) : { width: 1280, height: 720 },
-    evaluate: async <Arg>(pageFunction: (arg: Arg) => void, arg: Arg) => {
+    evaluate: async <Arg>(pageFunction: (arg: Arg) => void | Promise<void>, arg: Arg) => {
       if (firstEvalPending) {
         firstEvalPending = false
         throw new Error("Execution context was destroyed")
@@ -96,6 +104,7 @@ function createFakePage(options?: {
       return mouseUpCount
     },
     dblclicks,
+    keyboardPresses,
     waits,
     actionLog,
   }
@@ -393,17 +402,114 @@ describe("given missing or zero-size targets, when running staged actions, then 
     await expect(stage.highlight(target.locator, { padding: -4 })).rejects.toThrow(
       "non-negative number",
     )
+    await expect(stage.highlight(target.locator, { badge: { text: "   " } })).rejects.toThrow(
+      "non-empty string",
+    )
   })
 })
 
-describe("given exportMp4, when converting a nonexistent input file, then a clear error is thrown", () => {
+describe("given highlight badge, press, scrollTo, and caption, when staged, then overlays and input actions compose cleanly", () => {
+  it("passes badge tone and text through highlight payload with info default", async () => {
+    const fake = createFakePage()
+    const target = createFakeLocator({ x: 100, y: 120, width: 200, height: 40 })
+    const stage = await attachStage(fake.page)
+    fake.evaluations.length = 0
+
+    await stage.highlight(target.locator, {
+      mode: "spotlight",
+      label: "New Record",
+      badge: { text: "Saved", tone: "success" },
+    })
+
+    expect(fake.evaluations[0]).toEqual({
+      fnName: "applyHighlightInPage",
+      arg: {
+        x: 92,
+        y: 112,
+        width: 216,
+        height: 56,
+        mode: "spotlight",
+        label: "New Record",
+        color: "#38bdf8",
+        labelBelow: false,
+        labelAlignRight: false,
+        badge: { text: "Saved", tone: "success" },
+      },
+    })
+  })
+
+  it("shows formatted keycaps around keyboard.press and hides them afterward", async () => {
+    const fake = createFakePage()
+    const stage = await attachStage(fake.page)
+    fake.evaluations.length = 0
+    fake.actionLog.length = 0
+
+    await stage.press("Meta+V", { holdMs: 400 })
+    await stage.press("Enter")
+
+    expect(fake.keyboardPresses).toEqual(["Meta+V", "Enter"])
+    expect(fake.evaluations).toEqual([
+      { fnName: "showKeysInPage", arg: ["⌘", "V"] },
+      { fnName: "hideKeysInPage", arg: undefined },
+      { fnName: "showKeysInPage", arg: ["Enter"] },
+      { fnName: "hideKeysInPage", arg: undefined },
+    ])
+    await expect(stage.press("   ")).rejects.toThrow("non-empty string")
+  })
+
+  it("smoothly scrolls to off-screen targets without calling scrollIntoViewIfNeeded", async () => {
+    const fake = createFakePage({ viewport: { width: 1280, height: 720 } })
+    const belowFold = createFakeLocator({ x: 100, y: 980, width: 300, height: 60 }, fake.actionLog)
+    const stage = await attachStage(fake.page)
+    fake.evaluations.length = 0
+
+    await stage.scrollTo(belowFold.locator, { durationMs: 600 })
+
+    expect(belowFold.scrollCount).toBe(0)
+    expect(fake.evaluations).toEqual([
+      { fnName: "smoothScrollInPage", arg: { deltaY: 650, durationMs: 600 } },
+    ])
+
+    const missing = createFakeLocator(null)
+    await expect(stage.scrollTo(missing.locator)).rejects.toThrow("no visible bounding box")
+  })
+
+  it("sets and clears the top floating caption bar", async () => {
+    const fake = createFakePage()
+    const stage = await attachStage(fake.page)
+    fake.evaluations.length = 0
+
+    await stage.caption("Filter by plant", { tag: "STEP 1/3" })
+    await stage.caption(null)
+
+    expect(fake.evaluations).toEqual([
+      { fnName: "applyCaptionInPage", arg: { text: "Filter by plant", tag: "STEP 1/3" } },
+      { fnName: "applyCaptionInPage", arg: { text: null, tag: undefined } },
+    ])
+  })
+})
+
+describe("given exportMp4, when given invalid options or nonexistent input, then clear errors are thrown", () => {
+  it("rejects negative trimStartSec and non-positive or fractional cropHeight", () => {
+    expect(() => exportMp4("in.webm", "out.mp4", { trimStartSec: -0.5 })).toThrow(
+      "non-negative number",
+    )
+    expect(() => exportMp4("in.webm", "out.mp4", { trimStartSec: Number.NaN })).toThrow(
+      "non-negative number",
+    )
+    expect(() => exportMp4("in.webm", "out.mp4", { cropHeight: 0 })).toThrow("positive integer")
+    expect(() => exportMp4("in.webm", "out.mp4", { cropHeight: 12.5 })).toThrow("positive integer")
+  })
+
   it("throws when inputWebm does not exist", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "pw-stage-test-"))
     const missingInput = path.join(tmpDir, "missing.webm")
     const outputMp4 = path.join(tmpDir, "out.mp4")
 
     try {
-      expect(() => exportMp4(missingInput, outputMp4)).toThrow(/ffmpeg/i)
+      expect(() =>
+        exportMp4(missingInput, outputMp4, { trimStartSec: 0.4, cropHeight: 630 }),
+      ).toThrow(/ffmpeg/i)
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true })
     }

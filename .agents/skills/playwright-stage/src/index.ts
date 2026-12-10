@@ -1,11 +1,21 @@
 import { spawnSync } from "node:child_process"
 
-import { computeBezierPoints, computeHighlightLayout, computeTypingDelay } from "./geometry.ts"
+import {
+  computeBezierPoints,
+  computeHighlightLayout,
+  computeScrollDeltaY,
+  computeTypingDelay,
+  formatKeyCaps,
+} from "./geometry.ts"
 import type { HighlightPayload } from "./overlay.ts"
 import {
+  applyCaptionInPage,
   applyHighlightInPage,
   clearHighlightInPage,
+  hideKeysInPage,
   installStageOverlaysInPage,
+  showKeysInPage,
+  smoothScrollInPage,
 } from "./overlay.ts"
 
 export interface StageContext {
@@ -35,9 +45,12 @@ export interface StagePage {
     up: () => Promise<void>
     dblclick: (x: number, y: number) => Promise<void>
   }
+  keyboard: {
+    press: (key: string) => Promise<void>
+  }
   waitForTimeout: (timeout: number) => Promise<void>
   viewportSize: () => { width: number; height: number } | null
-  evaluate: <Arg>(pageFunction: (arg: Arg) => void, arg: Arg) => Promise<void>
+  evaluate: <Arg>(pageFunction: (arg: Arg) => void | Promise<void>, arg: Arg) => Promise<void>
 }
 
 export interface StageOptions {
@@ -49,12 +62,36 @@ export interface StageOptions {
 }
 
 export type HighlightMode = "box" | "spotlight"
+export type BadgeTone = "info" | "success" | "warning" | "error"
+
+export interface HighlightBadge {
+  text: string
+  tone?: BadgeTone | undefined
+}
 
 export interface HighlightOptions {
   mode?: HighlightMode | undefined
   label?: string | undefined
   color?: string | undefined
   padding?: number | undefined
+  badge?: HighlightBadge | undefined
+}
+
+export interface PressOptions {
+  holdMs?: number | undefined
+}
+
+export interface ScrollOptions {
+  durationMs?: number | undefined
+}
+
+export interface CaptionOptions {
+  tag?: string | undefined
+}
+
+export interface ExportMp4Options {
+  trimStartSec?: number | undefined
+  cropHeight?: number | undefined
 }
 
 export interface Stage {
@@ -62,15 +99,23 @@ export interface Stage {
   dblclick: (locator: StageLocator) => Promise<void>
   hover: (locator: StageLocator) => Promise<void>
   fill: (locator: StageLocator, value: string) => Promise<void>
+  press: (key: string, options?: PressOptions) => Promise<void>
+  scrollTo: (locator: StageLocator, options?: ScrollOptions) => Promise<void>
+  caption: (text: string | null, options?: CaptionOptions) => Promise<void>
   highlight: (locator: StageLocator, options?: HighlightOptions) => Promise<void>
   clearHighlight: () => Promise<void>
 }
 
 const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
 
-async function resolveTargetBox(locator: StageLocator): Promise<StageBoundingBox> {
+async function resolveTargetBox(
+  locator: StageLocator,
+  scrollFirst = true,
+): Promise<StageBoundingBox> {
   await locator.waitFor({ state: "visible" })
-  await locator.scrollIntoViewIfNeeded()
+  if (scrollFirst) {
+    await locator.scrollIntoViewIfNeeded()
+  }
   const box = await locator.boundingBox()
   if (box === null || box.width <= 0 || box.height <= 0) {
     throw new Error("Target element has no visible bounding box")
@@ -147,6 +192,44 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
     }
   }
 
+  const press = async (key: string, pressOptions?: PressOptions): Promise<void> => {
+    if (key.trim().length === 0) {
+      throw new Error("Key must be a non-empty string")
+    }
+    const holdMs = pressOptions?.holdMs ?? 650
+    if (!Number.isFinite(holdMs) || holdMs < 0) {
+      throw new Error("Key holdMs must be a non-negative number")
+    }
+    const caps = formatKeyCaps(key)
+    await page.evaluate(showKeysInPage, caps)
+    await page.waitForTimeout(140)
+    await page.keyboard.press(key)
+    await page.waitForTimeout(holdMs)
+    await page.evaluate(hideKeysInPage, undefined)
+    await page.waitForTimeout(140)
+  }
+
+  const scrollTo = async (locator: StageLocator, scrollOptions?: ScrollOptions): Promise<void> => {
+    const scrollDurationMs = scrollOptions?.durationMs ?? 700
+    if (!Number.isFinite(scrollDurationMs) || scrollDurationMs < 0) {
+      throw new Error("Scroll durationMs must be a non-negative number")
+    }
+    const box = await resolveTargetBox(locator, false)
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
+    const deltaY = computeScrollDeltaY(box, viewport.height)
+    await page.evaluate(smoothScrollInPage, { deltaY, durationMs: scrollDurationMs })
+    await page.waitForTimeout(200)
+  }
+
+  const caption = async (text: string | null, captionOptions?: CaptionOptions): Promise<void> => {
+    const normalizedText = text !== null && text.trim().length > 0 ? text : null
+    await page.evaluate(applyCaptionInPage, {
+      text: normalizedText,
+      tag: captionOptions?.tag,
+    })
+    await page.waitForTimeout(160)
+  }
+
   const highlight = async (
     locator: StageLocator,
     highlightOptions?: HighlightOptions,
@@ -160,6 +243,16 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
     if (!Number.isFinite(padding) || padding < 0) {
       throw new Error("Highlight padding must be a non-negative number")
     }
+    let badgePayload: HighlightPayload["badge"]
+    if (highlightOptions?.badge !== undefined) {
+      if (highlightOptions.badge.text.trim().length === 0) {
+        throw new Error("Highlight badge text must be a non-empty string")
+      }
+      badgePayload = {
+        text: highlightOptions.badge.text,
+        tone: highlightOptions.badge.tone ?? "info",
+      }
+    }
     const box = await resolveTargetBox(locator)
     const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
     const layout = computeHighlightLayout(box, viewport, padding)
@@ -168,6 +261,7 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
       mode,
       label: highlightOptions?.label,
       color,
+      badge: badgePayload,
     }
     await page.evaluate(applyHighlightInPage, payload)
     await page.waitForTimeout(240)
@@ -183,28 +277,38 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
     dblclick,
     hover,
     fill,
+    press,
+    scrollTo,
+    caption,
     highlight,
     clearHighlight,
   }
 }
 
-export function exportMp4(inputWebm: string, outputMp4: string): void {
-  const result = spawnSync(
-    "ffmpeg",
-    [
-      "-y",
-      "-i",
-      inputWebm,
-      "-c:v",
-      "libx264",
-      "-pix_fmt",
-      "yuv420p",
-      "-movflags",
-      "+faststart",
-      outputMp4,
-    ],
-    { encoding: "utf8", timeout: 120_000 },
-  )
+export function exportMp4(
+  inputWebm: string,
+  outputMp4: string,
+  options: ExportMp4Options = {},
+): void {
+  const { trimStartSec, cropHeight } = options
+  if (trimStartSec !== undefined && (!Number.isFinite(trimStartSec) || trimStartSec < 0)) {
+    throw new Error("trimStartSec must be a non-negative number")
+  }
+  if (cropHeight !== undefined && (!Number.isInteger(cropHeight) || cropHeight <= 0)) {
+    throw new Error("cropHeight must be a positive integer")
+  }
+
+  const args = ["-y"]
+  if (trimStartSec !== undefined && trimStartSec > 0) {
+    args.push("-ss", String(trimStartSec))
+  }
+  args.push("-i", inputWebm)
+  if (cropHeight !== undefined) {
+    args.push("-vf", `crop=iw:${cropHeight}:0:0`)
+  }
+  args.push("-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", outputMp4)
+
+  const result = spawnSync("ffmpeg", args, { encoding: "utf8", timeout: 120_000 })
 
   if (result.error !== undefined) {
     const errCode = "code" in result.error ? result.error.code : undefined
