@@ -1,0 +1,15 @@
+{
+  "name": "playwright-stage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "peerDependencies": {
+    "playwright-core": ">=1.40.0"
+  }
+}
