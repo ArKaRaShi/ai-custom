@@ -116,3 +116,50 @@ export function computeTypingDelay(
   }
   return Math.min(typingDelayMs, Math.max(5, Math.floor(maxTypingDurationMs / length)))
 }
+
+export interface ZoomTransform {
+  scale: number
+  tx: number
+  ty: number
+}
+
+export function computeZoomTransform(
+  box: StageBoundingBox,
+  currentZoom: ZoomTransform,
+  targetScale: number,
+  viewport: { width: number; height: number; safeHeight?: number },
+): ZoomTransform {
+  const safeHeight =
+    viewport.safeHeight ??
+    (viewport.height >= 700 ? Math.min(viewport.height, 630) : viewport.height)
+  const cx = (box.x + box.width / 2 - currentZoom.tx) / currentZoom.scale
+  const cy = (box.y + box.height / 2 - currentZoom.ty) / currentZoom.scale
+  const minTx = Math.min(0, -(viewport.width * targetScale - viewport.width))
+  const minTy = Math.min(0, -(safeHeight * targetScale - safeHeight))
+  const tx = Math.round(Math.max(minTx, Math.min(0, viewport.width / 2 - cx * targetScale)))
+  const ty = Math.round(Math.max(minTy, Math.min(0, safeHeight / 2 - cy * targetScale)))
+  return { scale: targetScale, tx, ty }
+}
+
+export function formatShortEndpoint(rawUrlOrPath: string): string {
+  const withoutOrigin = rawUrlOrPath.replace(/^[a-z]+:\/\/[^/]+/i, "")
+  const pathname = (withoutOrigin.split("?")[0] ?? withoutOrigin).split("#")[0] ?? "/"
+  const parts = pathname.split("/").filter((part) => part.length > 0)
+  if (parts.length <= 1) {
+    return `/${parts.join("/")}`
+  }
+  return `…/${parts[parts.length - 1]}`
+}
+
+export function sanitizeErrorMessage(message: string, maxLen = 64): string {
+  const redacted = message
+    .replace(/\bBearer\s+\S+/gi, "Bearer ***")
+    .replace(/\b(?:password|token|authorization|cookie|secret)\s*[:=]\s*\S+/gi, "***")
+    .replace(/\b[A-Za-z0-9_-]{32,}(?:\.[A-Za-z0-9_-]+)*\b/g, "***")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (redacted.length <= maxLen) {
+    return redacted
+  }
+  return `${redacted.slice(0, Math.max(1, maxLen - 1)).trimEnd()}…`
+}

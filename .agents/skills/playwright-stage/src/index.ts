@@ -1,22 +1,39 @@
-import { spawnSync } from "node:child_process"
-
+import { exportMp4 } from "./export.ts"
+import type { ZoomTransform } from "./geometry.ts"
 import {
   computeBezierPoints,
   computeHighlightLayout,
   computeScrollDeltaY,
   computeTypingDelay,
+  computeZoomTransform,
   formatKeyCaps,
 } from "./geometry.ts"
-import type { HighlightPayload } from "./overlay.ts"
+import type { HighlightPayload } from "./overlay-actions.ts"
 import {
   applyCaptionInPage,
   applyHighlightInPage,
+  applyNoticeInPage,
+  applyZoomInPage,
+  clearAllNoticesInPage,
   clearHighlightInPage,
   hideKeysInPage,
-  installStageOverlaysInPage,
+  resetZoomInPage,
+  setDragVisualInPage,
+  showCursorPillInPage,
   showKeysInPage,
   smoothScrollInPage,
-} from "./overlay.ts"
+} from "./overlay-actions.ts"
+import {
+  hideUrlBarInPage,
+  installStageOverlaysInPage,
+  setDarkThemeInPage,
+  setLightThemeInPage,
+} from "./overlay-install.ts"
+import type { StageNetworkRequest, StageNetworkResponse } from "./telemetry.ts"
+import { attachTelemetry } from "./telemetry.ts"
+
+export type { ExportMp4Options } from "./export.ts"
+export type { StageNetworkRequest, StageNetworkResponse } from "./telemetry.ts"
 
 export interface StageContext {
   addInitScript: (script: () => void) => Promise<unknown>
@@ -51,7 +68,13 @@ export interface StagePage {
   waitForTimeout: (timeout: number) => Promise<void>
   viewportSize: () => { width: number; height: number } | null
   evaluate: <Arg>(pageFunction: (arg: Arg) => void | Promise<void>, arg: Arg) => Promise<void>
+  on?(event: "request", listener: (request: StageNetworkRequest) => void): unknown
+  on?(event: "response", listener: (response: StageNetworkResponse) => void): unknown
+  on?(event: "requestfailed", listener: (request: StageNetworkRequest) => void): unknown
+  on?(event: "pageerror", listener: (error: Error) => void): unknown
 }
+
+export type StageTheme = "auto" | "glass-light" | "glass-dark"
 
 export interface StageOptions {
   startX?: number | undefined
@@ -59,6 +82,10 @@ export interface StageOptions {
   durationMs?: number | undefined
   typingDelayMs?: number | undefined
   maxTypingDurationMs?: number | undefined
+  urlBar?: boolean | undefined
+  theme?: StageTheme | undefined
+  networkHud?: boolean | undefined
+  errorHud?: boolean | undefined
 }
 
 export type HighlightMode = "box" | "spotlight"
@@ -87,11 +114,30 @@ export interface ScrollOptions {
 
 export interface CaptionOptions {
   tag?: string | undefined
+  progress?: number | undefined
 }
 
-export interface ExportMp4Options {
-  trimStartSec?: number | undefined
-  cropHeight?: number | undefined
+export interface NoticeOptions {
+  tone?: BadgeTone | undefined
+  persist?: boolean | undefined
+  holdMs?: number | undefined
+}
+
+export interface ZoomOptions {
+  scale?: number | undefined
+  durationMs?: number | undefined
+}
+
+export interface DragOptions {
+  durationMs?: number | undefined
+  label?: string | undefined
+}
+
+export interface ChapterMark {
+  index: number
+  tag?: string | undefined
+  title: string
+  timeSec: number
 }
 
 export interface Stage {
@@ -102,8 +148,13 @@ export interface Stage {
   press: (key: string, options?: PressOptions) => Promise<void>
   scrollTo: (locator: StageLocator, options?: ScrollOptions) => Promise<void>
   caption: (text: string | null, options?: CaptionOptions) => Promise<void>
+  notice: (text: string | null, options?: NoticeOptions) => Promise<void>
   highlight: (locator: StageLocator, options?: HighlightOptions) => Promise<void>
   clearHighlight: () => Promise<void>
+  zoomTo: (locator: StageLocator, options?: ZoomOptions) => Promise<void>
+  resetZoom: (options?: Pick<ZoomOptions, "durationMs">) => Promise<void>
+  drag: (source: StageLocator, target: StageLocator, options?: DragOptions) => Promise<void>
+  chapters: (trimStartSec?: number) => ChapterMark[]
 }
 
 const HEX_COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
@@ -124,13 +175,39 @@ async function resolveTargetBox(
 }
 
 export async function attachStage(page: StagePage, options: StageOptions = {}): Promise<Stage> {
-  await page.context().addInitScript(installStageOverlaysInPage)
+  const ctx = page.context()
+  await ctx.addInitScript(installStageOverlaysInPage)
+  if (options.theme === "glass-light") {
+    await ctx.addInitScript(setLightThemeInPage)
+  } else if (options.theme === "glass-dark") {
+    await ctx.addInitScript(setDarkThemeInPage)
+  }
+  if (options.urlBar === false) {
+    await ctx.addInitScript(hideUrlBarInPage)
+  }
+
   try {
     await page.evaluate(installStageOverlaysInPage, undefined)
+    if (options.theme === "glass-light") {
+      await page.evaluate(setLightThemeInPage, undefined)
+    } else if (options.theme === "glass-dark") {
+      await page.evaluate(setDarkThemeInPage, undefined)
+    }
+    if (options.urlBar === false) {
+      await page.evaluate(hideUrlBarInPage, undefined)
+    }
   } catch {
     // Page may not have an active document yet; init script handles upcoming navigations.
   }
 
+  attachTelemetry(page, {
+    networkHud: options.networkHud !== false,
+    errorHud: options.errorHud !== false,
+  })
+
+  const attachedAtMs = performance.now()
+  const chapterMarks: ChapterMark[] = []
+  let zoomState: ZoomTransform = { scale: 1, tx: 0, ty: 0 }
   let currentX = options.startX ?? 640
   let currentY = options.startY ?? 360
   const durationMs = options.durationMs ?? 420
@@ -138,17 +215,25 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
   const maxTypingDurationMs = options.maxTypingDurationMs ?? 2000
   let moveIndex = 0
 
-  const moveTo = async (targetX: number, targetY: number): Promise<void> => {
+  const moveTo = async (
+    targetX: number,
+    targetY: number,
+    customDurationMs = durationMs,
+    onStep?: (x: number, y: number) => Promise<void>,
+  ): Promise<void> => {
     const points = computeBezierPoints(
       { x: currentX, y: currentY },
       { x: targetX, y: targetY },
       moveIndex,
     )
     moveIndex += 1
-    const stepDelay = Math.max(8, Math.round(durationMs / points.length))
+    const stepDelay = Math.max(8, Math.round(customDurationMs / points.length))
 
     for (const point of points) {
       await page.mouse.move(point.x, point.y)
+      if (onStep !== undefined) {
+        await onStep(point.x, point.y)
+      }
       await page.waitForTimeout(stepDelay)
     }
 
@@ -222,12 +307,58 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
   }
 
   const caption = async (text: string | null, captionOptions?: CaptionOptions): Promise<void> => {
+    const progress = captionOptions?.progress
+    if (progress !== undefined && (!Number.isFinite(progress) || progress < 0 || progress > 100)) {
+      throw new Error("Caption progress must be a number between 0 and 100")
+    }
     const normalizedText = text !== null && text.trim().length > 0 ? text : null
+    if (normalizedText !== null) {
+      chapterMarks.push({
+        index: chapterMarks.length + 1,
+        ...(captionOptions?.tag === undefined ? {} : { tag: captionOptions.tag }),
+        title: normalizedText,
+        timeSec: Number(((performance.now() - attachedAtMs) / 1000).toFixed(2)),
+      })
+    }
     await page.evaluate(applyCaptionInPage, {
       text: normalizedText,
       tag: captionOptions?.tag,
+      progress,
     })
     await page.waitForTimeout(160)
+  }
+
+  const notice = async (text: string | null, noticeOptions?: NoticeOptions): Promise<void> => {
+    const tone = noticeOptions?.tone ?? "info"
+    const holdMs = noticeOptions?.holdMs ?? 900
+    if (!Number.isFinite(holdMs) || holdMs < 0) {
+      throw new Error("Notice holdMs must be a non-negative number")
+    }
+    const normalizedText = text !== null && text.trim().length > 0 ? text : null
+    if (normalizedText === null) {
+      if (noticeOptions?.persist === true) {
+        await page.evaluate(applyNoticeInPage, { text: null, tone, persist: true })
+      } else if (noticeOptions?.persist === false) {
+        await page.evaluate(applyNoticeInPage, { text: null, tone, persist: false })
+      } else {
+        await page.evaluate(clearAllNoticesInPage, undefined)
+      }
+      await page.waitForTimeout(140)
+      return
+    }
+    if (noticeOptions?.persist === true) {
+      await page.evaluate(applyNoticeInPage, { text: normalizedText, tone, persist: true })
+      await page.waitForTimeout(160)
+      return
+    }
+    await page.evaluate(applyNoticeInPage, { text: normalizedText, tone, persist: false })
+    if (holdMs > 0) {
+      await page.waitForTimeout(holdMs)
+      await page.evaluate(applyNoticeInPage, { text: null, tone, persist: false })
+      await page.waitForTimeout(160)
+    } else {
+      await page.waitForTimeout(80)
+    }
   }
 
   const highlight = async (
@@ -272,6 +403,90 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
     await page.waitForTimeout(220)
   }
 
+  const zoomTo = async (locator: StageLocator, zoomOptions?: ZoomOptions): Promise<void> => {
+    const scale = zoomOptions?.scale ?? 1.7
+    const zoomDurationMs = zoomOptions?.durationMs ?? 600
+    if (!Number.isFinite(scale) || scale < 1.1 || scale > 3) {
+      throw new Error("Zoom scale must be between 1.1 and 3.0")
+    }
+    if (!Number.isFinite(zoomDurationMs) || zoomDurationMs < 0) {
+      throw new Error("Zoom durationMs must be a non-negative number")
+    }
+    const box = await resolveTargetBox(locator)
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
+    zoomState = computeZoomTransform(box, zoomState, scale, viewport)
+    await page.evaluate(applyZoomInPage, { ...zoomState, durationMs: zoomDurationMs })
+    await page.waitForTimeout(zoomDurationMs + 60)
+  }
+
+  const resetZoom = async (zoomOptions?: Pick<ZoomOptions, "durationMs">): Promise<void> => {
+    const zoomDurationMs = zoomOptions?.durationMs ?? 560
+    if (!Number.isFinite(zoomDurationMs) || zoomDurationMs < 0) {
+      throw new Error("Zoom durationMs must be a non-negative number")
+    }
+    zoomState = { scale: 1, tx: 0, ty: 0 }
+    await page.evaluate(resetZoomInPage, zoomDurationMs)
+    await page.waitForTimeout(zoomDurationMs + 60)
+  }
+
+  const drag = async (
+    source: StageLocator,
+    target: StageLocator,
+    dragOptions?: DragOptions,
+  ): Promise<void> => {
+    const dragDurationMs = dragOptions?.durationMs ?? 520
+    if (!Number.isFinite(dragDurationMs) || dragDurationMs < 0) {
+      throw new Error("Drag durationMs must be a non-negative number")
+    }
+    const label = dragOptions?.label ?? "Dragging"
+    const srcBox = await resolveTargetBox(source)
+    const dstBox = await resolveTargetBox(target, false)
+    const sx = srcBox.x + srcBox.width / 2
+    const sy = srcBox.y + srcBox.height / 2
+    const dx = dstBox.x + dstBox.width / 2
+    const dy = dstBox.y + dstBox.height / 2
+
+    await moveTo(sx, sy)
+    await page.waitForTimeout(70)
+    await page.mouse.down()
+    await page.evaluate(setDragVisualInPage, {
+      active: true,
+      originX: sx,
+      originY: sy,
+      x: sx,
+      y: sy,
+      label,
+    })
+    await page.waitForTimeout(140)
+    await moveTo(dx, dy, dragDurationMs, async (x, y) => {
+      await page.evaluate(setDragVisualInPage, {
+        active: true,
+        originX: sx,
+        originY: sy,
+        x,
+        y,
+        label: undefined,
+      })
+    })
+    await page.waitForTimeout(100)
+    await page.mouse.up()
+    await page.evaluate(setDragVisualInPage, { active: false })
+    await page.evaluate(showCursorPillInPage, {
+      mode: "ok",
+      text: "Moved",
+      holdMs: 750,
+    })
+    await page.waitForTimeout(180)
+  }
+
+  const chapters = (trimStartSec = 0): ChapterMark[] => {
+    const offset = Number.isFinite(trimStartSec) && trimStartSec > 0 ? trimStartSec : 0
+    return chapterMarks.map((mark) => ({
+      ...mark,
+      timeSec: Number(Math.max(0, mark.timeSec - offset).toFixed(2)),
+    }))
+  }
+
   return {
     click,
     dblclick,
@@ -280,48 +495,14 @@ export async function attachStage(page: StagePage, options: StageOptions = {}): 
     press,
     scrollTo,
     caption,
+    notice,
     highlight,
     clearHighlight,
+    zoomTo,
+    resetZoom,
+    drag,
+    chapters,
   }
 }
 
-export function exportMp4(
-  inputWebm: string,
-  outputMp4: string,
-  options: ExportMp4Options = {},
-): void {
-  const { trimStartSec, cropHeight } = options
-  if (trimStartSec !== undefined && (!Number.isFinite(trimStartSec) || trimStartSec < 0)) {
-    throw new Error("trimStartSec must be a non-negative number")
-  }
-  if (cropHeight !== undefined && (!Number.isInteger(cropHeight) || cropHeight <= 0)) {
-    throw new Error("cropHeight must be a positive integer")
-  }
-
-  const args = ["-y"]
-  if (trimStartSec !== undefined && trimStartSec > 0) {
-    args.push("-ss", String(trimStartSec))
-  }
-  args.push("-i", inputWebm)
-  if (cropHeight !== undefined) {
-    args.push("-vf", `crop=iw:${cropHeight}:0:0`)
-  }
-  args.push("-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", outputMp4)
-
-  const result = spawnSync("ffmpeg", args, { encoding: "utf8", timeout: 120_000 })
-
-  if (result.error !== undefined) {
-    const errCode = "code" in result.error ? result.error.code : undefined
-    if (errCode === "ENOENT") {
-      throw new Error("ffmpeg binary not found in PATH; install ffmpeg to export MP4")
-    }
-    throw new Error(`Failed to run ffmpeg: ${result.error.message}`)
-  }
-
-  if (result.status !== 0) {
-    const detail = (result.stderr || result.stdout || "").trim()
-    throw new Error(
-      `ffmpeg failed with exit code ${String(result.status)}${detail.length > 0 ? `: ${detail}` : ""}`,
-    )
-  }
-}
+export { exportMp4 }

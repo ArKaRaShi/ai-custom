@@ -1,6 +1,6 @@
 ---
 name: playwright-stage
-description: Zero-dependency Playwright staging library for smooth Bezier cursor motion, click ripples, incremental typing, box/spotlight focus highlights, semantic badges, captions, keystroke HUD, smooth scrolling, and MP4 export. Use when recording QA verification or demo videos in Playwright or integrating visual staging into browser workflows.
+description: Zero-dependency Playwright staging library with an Apple Liquid Glass 1+1 Dynamic Island HUD, smooth Bezier cursor motion, camera zoom, grab-and-drop trails, incremental typing, box/spotlight focus highlights, live network/JS-error telemetry, and MP4 export. Use when recording QA verification or demo videos in Playwright or integrating visual staging into browser workflows.
 ---
 
 # Playwright Stage
@@ -18,42 +18,55 @@ const stage = await attachStage(page, {
   durationMs: 420,
   typingDelayMs: 50,
   maxTypingDurationMs: 2000,
+  theme: "auto", // "auto" | "glass-light" | "glass-dark"
+  urlBar: true,
+  networkHud: true,
+  errorHud: true,
 })
 
-await stage.caption("Enter equipment details", { tag: "STEP 1/3" })
-await stage.hover(page.locator("#nav-item"))
-await stage.click(page.locator("#create-btn"))
-await stage.fill(page.locator("#name-input"), "PUMP-42")
-await stage.press("Enter")
-await stage.scrollTo(page.locator("#audit-table"))
+await stage.caption("Adjust pump threshold", { tag: "1 / 3", progress: 33 })
+await stage.zoomTo(page.locator("#threshold-input"), { scale: 1.7 })
+await stage.fill(page.locator("#threshold-input"), "4.8")
+await stage.resetZoom()
+await stage.click(page.locator("#save-btn"))
+await stage.drag(page.locator("#card-queued"), page.locator("#lane-active"))
 await stage.highlight(page.locator("#toast"), {
   mode: "spotlight",
   label: "Record created",
   color: "#22c55e",
-  padding: 8,
   badge: { text: "Saved", tone: "success" },
 })
 await stage.clearHighlight()
-await stage.caption(null)
+const chapters = stage.chapters(0.4)
 ```
 
 ### `attachStage(page, options?)`
 
 - **Zero ordering constraints:** Registers `addInitScript` on `page.context()` so overlays persist across every navigation, and evaluates overlay installation on the current document inside a safe `try/catch`. Call `attachStage` either before or after `page.goto(...)`.
-- Duplicate-safe: skips injection when `#pw-stage-cursor` already exists on `document.body`, and waits for `DOMContentLoaded` if `document.readyState === "loading"`.
+- **1+1 Liquid Glass Dynamic Island (`#pw-stage-island` + `#pw-stage-cursor-pill`):** Concentrates viewer attention into one frosted top-center capsule (step counter, title, integrated 2px progress hairline, contextual route/zoom chip, and expandable alert tray) plus one cursor-attached micro-pill so corners stay clean.
+- **Adaptive Glass Theme (`theme: "auto"` default):** `"glass-light"` (translucent frosted white with specular bevel and dark ink), `"glass-dark"` (obsidian frosted glass), or `"auto"` (detects page background luminance).
+- **Fullscreen Top Layer Support:** Automatically reparents `#pw-stage-root` into `document.fullscreenElement` on `fullscreenchange` (and back to `document.documentElement` on exit) so Dynamic Island captions, cursor, ripples, and highlights remain visible inside element fullscreen views.
+- **Show-Only-On-Change Route & Reload HUD (`urlBar: true` default):** Flashes `window.location.pathname` (never `location.search` or `location.hash`) for `1.4s` on navigation, `pushState`/`replaceState`/`popstate`, and `reload` before collapsing cleanly. Pass `{ urlBar: false }` to suppress route flashes.
+- **Live Network & Silent JS Error HUD (`networkHud: true`, `errorHud: true` default):**
+  - Listens to `fetch`/`xhr` requests (pathname only; never bodies/headers/query strings). In-flight and `2xx` responses pulse calmly in the cursor micro-pill; `>= 400`, `requestfailed`, and `pageerror` hide the cursor pill, flash a crimson halo, and expand the top Dynamic Island ruby tray with zero duplicate clutter.
 
 ### `Stage` Methods
 
 | Method | Behavior |
 | :--- | :--- |
-| `click(locator)` | Wait visible -> scroll into view -> smooth Bezier move (18–45 steps, alternating arcs) -> `down` / `up` with click ripple. |
+| `click(locator)` | Wait visible -> scroll into view -> smooth Bezier move (18–45 steps, alternating arcs) -> tactile cursor press with soft halo ripple. |
 | `dblclick(locator)` | Wait visible -> scroll into view -> smooth Bezier move -> `mouse.dblclick` at target center. |
 | `hover(locator)` | Wait visible -> scroll into view -> smooth Bezier move -> short settle pause. |
 | `fill(locator, value)` | Click target -> `fill("")` to clear prior text -> `pressSequentially` with per-char delay capped by `maxTypingDurationMs` (floor 5ms). |
-| `press(key, options?)` | Flash keycap HUD (`⌘`, `Ctrl`, `Enter`, `Esc`, etc.) -> `keyboard.press(key)` -> hold (`holdMs`, default `650`) -> fade out. |
+| `press(key, options?)` | Flash keycaps inside the cursor-attached glass pill -> `keyboard.press(key)` -> hold (`holdMs`, default `650`) -> fade out. |
 | `scrollTo(locator, options?)` | Wait visible -> compute vertical offset -> smooth cubic ease-in-out scroll (`durationMs`, default `700`). |
-| `caption(text, options?)` | Show top floating subtitle bar (`text` + optional `tag` chip like `"STEP 1/3"`, `"NEW"`, `"TIP"`), or pass `null` to hide. |
-| `highlight(locator, options?)` | Wait visible -> scroll into view -> show padded focus frame (`mode: "box" \| "spotlight"`, `label`, `color`, `padding`, `badge: { text, tone }`) with non-overlapping edge-clamped pills. |
+| `zoomTo(locator, options?)` | Smoothly zoom `document.body` (`scale` `1.1–3.0`, default `1.7`; `durationMs`, default `600`) centered on target while HUD stays `1×` sharp and displays the zoom chip. |
+| `resetZoom(options?)` | Smoothly return `document.body` zoom to `1×` and hide the zoom chip (`durationMs`, default `560`). |
+| `drag(source, target, options?)` | Move smoothly to `source` -> hold mouse down -> glide along Bezier arc with grab ring, dashed SVG trail, and cursor pill (`label`, default `"Dragging"`) -> release on `target` (`"Moved"`). |
+| `caption(text, options?)` | Update the top Dynamic Island (`text`, optional `tag` chip, optional `progress` `0–100` hairline) and record a chapter timestamp; pass `null` to hide. |
+| `chapters(trimStartSec?)` | Return recorded `ChapterMark[]` adjusted for `trimStartSec` (`index`, `tag`, `title`, `timeSec`). |
+| `notice(text, options?)` | Surface non-pointer events (`tone`, `persist`, `holdMs`) in the Island tray (`holdMs: 0` stays until cleared); pass `null` to clear. |
+| `highlight(locator, options?)` | Wait visible -> scroll into view -> show padded focus frame (`mode: "box" \| "spotlight"`, `label`, `color`, `padding`, `badge: { text, tone }`) with edge-clamped pills. |
 | `clearHighlight()` | Fade the highlight frame, label, and badge back to `opacity: 0` and wait for fade-out. |
 
 Badge `tone` accepts `"info"` (default), `"success"`, `"warning"`, or `"error"`. Missing or zero-size bounding boxes throw `"Target element has no visible bounding box"`.
@@ -80,13 +93,13 @@ Throws a clear error when `ffmpeg` is missing (`ENOENT`), options are invalid, o
 
 ## ARIA & Accessibility Isolation Contract
 
-Every injected DOM node (`#pw-stage-style`, `#pw-stage-highlight`, `#pw-stage-highlight-label`, `#pw-stage-badge`, `#pw-stage-caption`, `#pw-stage-keys`, `#pw-stage-cursor`, and transient `.pw-stage-ripple` elements) carries:
+Every injected DOM node (`#pw-stage-style`, `#pw-stage-root` on `document.documentElement`, `#pw-stage-island`, `#pw-stage-highlight`, `#pw-stage-cursor-pill`, `#pw-stage-cursor`, and transient `.pw-stage-ripple` elements) carries:
 
 - `aria-hidden="true"`
 - `role="presentation"`
 - `pointer-events: none`
 
-This keeps ARIA snapshots clean, prevents click/focus interception, and avoids false-positive axe violations during `box` mode, captions, keystroke HUD, and pointer actions.
+This keeps `document.body` ARIA snapshots clean, prevents click/focus interception, and avoids false-positive axe violations during `box` mode, Dynamic Island captions/alerts, cursor pills, and pointer actions.
 
 ## Consumer Binding
 
