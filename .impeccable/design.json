@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T11:10:00Z",
+  "generatedAt": "2026-12-09T14:28:16Z",
   "title": "Design System: Atmospheric Spatial Foundation",
   "extensions": {
     "colorMeta": {
@@ -133,7 +133,7 @@
     "northStar": "Atmospheric Spatial Studio",
     "overview": "A unified visual foundation for every skill and tool in ai-custom producing visual outputs—combining translucent Liquid Glass materials, restrained directional lighting, editorial typography, and fluid spatial continuity. Visual identity stays centralized in foundation/tokens.css while each skill retains full compositional freedom.",
     "keyCharacteristics": [
-      "Dual-theme Nocturne & Daylight Atelier palette with verified >= 5.4:1 contrast",
+      "Dual-theme Nocturne & Daylight Atelier palette with contrast targets on canvas",
       "Selective Liquid Glass reserved for floating chrome with specular top hairlines",
       "Editorial Source Serif 4 + Schibsted Grotesk + JetBrains Mono hierarchy",
       "Pure Structure graceful degradation via [data-effects='off']"
@@ -141,7 +141,7 @@
     "rules": [
       {
         "name": "The Contrast Floor Rule",
-        "body": "Every text/surface pair meets WCAG AA (>= 5.4:1 muted, >= 17:1 primary) and control borders meet >= 3:1 in both themes.",
+        "body": "On each theme's canvas, target `≥ 5.4:1` for muted ink and `≥ 17:1` for primary ink. Check actual text/background pairings against WCAG AA and control boundaries against `≥ 3:1`.",
         "section": "colors"
       },
       {
@@ -151,15 +151,16 @@
       },
       {
         "name": "The Pure Structure Rule",
-        "body": "Removing blur, ambient gradients, and animation via [data-effects='off'] leaves contrast, spacing, and hierarchy intact.",
+        "body": "`[data-effects=\"off\"]` removes blur, ambient lighting, and motion without losing hierarchy. Reduced motion removes motion without changing materials; reduced transparency makes glass opaque without disabling motion.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do import foundation/tokens.css before layering skill-specific layout CSS.",
-      "Do pair every status color with an explicit text label.",
-      "Do theme browser surfaces (::selection, :focus-visible, scrollbars, tabular-nums).",
-      "Do verify every output under [data-effects='off']."
+      "Do import `foundation/tokens.css` (or the bridged `visual-companion` `foundation` / `foundation-dark` themes) before adding skill-specific layout rules.",
+      "Do pair every status color with explicit text labels and verify `≥ 4.5:1` contrast in both Nocturne and Daylight themes.",
+      "Do theme browser surfaces (`::selection`, `:focus-visible`, custom scrollbars, `tabular-nums`).",
+      "Do label illustrative metrics as examples rather than measured coverage.",
+      "Do test web surfaces with Pure Structure and reduced motion separately."
     ],
     "donts": [
       "Don't apply Liquid Glass blur to dense body reading columns or nested cards.",

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="guide-checked-version" content="impeccable 4.13.8">
+<meta name="guide-checked-date" content="2026-12-14">
+<title>คู่มือ impeccable: ตอนนี้ควรพิมพ์ command ไหน</title>
+<link rel="stylesheet" href="../../foundation/tokens.css">
+<link rel="stylesheet" href="../../foundation/foundation.css">
+<style>
+  body { line-height: 1.72; }
+  h1, h2, h3 { letter-spacing: 0; }
+  .page { width: min(1080px, calc(100% - 2rem)); margin-inline: auto; padding-block: var(--space-6) var(--space-9); }
+  header h1 { margin-bottom: var(--space-2); }
+  header p { margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: start; gap: var(--space-4); }
+
+  .bar { position: sticky; top: 0; z-index: var(--z-sticky); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-block: var(--space-5); }
+  .bar label { display: grid; gap: var(--space-1); font-size: var(--text-xs); color: var(--color-ink-secondary); }
+  input { width: 100%; min-height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--color-surface-inset); color: var(--color-ink-primary); font: inherit; }
+  input::placeholder { color: var(--color-ink-muted); }
+  .bar nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); }
+  .status { grid-column: 1 / -1; margin: 0; font-size: var(--text-xs); color: var(--color-ink-secondary); }
+  .status:empty { display: none; }
+
+  section { scroll-margin-top: 13rem; }
+  main h2 { margin: var(--space-7) 0 var(--space-3); }
+  main h3 { margin: var(--space-5) 0 var(--space-2); }
+  .note { color: var(--color-ink-secondary); margin: 0 0 var(--space-4); max-width: var(--measure-editorial); }
+
+  .index { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: var(--space-6); }
+  .index li { break-inside: avoid; display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--border-subtle); }
+  .cmds { display: flex; flex-direction: column; align-items: flex-start; }
+  .jump { font-family: var(--font-mono); font-size: var(--text-sm); margin-right: var(--space-3); white-space: nowrap; }
+
+  .flows { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .flow { padding: var(--space-4) var(--space-5); }
+  .flow h3 { margin-top: 0; }
+  .flow ol { padding-left: 1.2rem; margin: 0; }
+  .flow li { margin-bottom: var(--space-3); }
+  .flow p { margin: 0; color: var(--color-ink-secondary); font-size: var(--text-sm); }
+
+  .entry { padding: var(--space-5); margin-bottom: var(--space-3); scroll-margin-top: 13rem; }
+  .entry:target { border-color: var(--color-accent); }
+  .entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .entry-head h4 { margin: 0; font: 600 var(--text-h3)/1.4 var(--font-mono); }
+  .entry dl { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 var(--space-4); }
+  .entry dt { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .entry dd { margin: 0; max-width: var(--measure-editorial); }
+
+  .composer { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); }
+  .composer code { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .composer b { color: var(--color-accent); font-weight: 500; }
+
+  footer { margin-top: var(--space-7); color: var(--color-ink-secondary); font-size: var(--text-sm); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .bar { position: static; grid-template-columns: 1fr; }
+    .flows { grid-template-columns: 1fr; }
+    .entry { padding: var(--space-4); }
+    .entry dl { grid-template-columns: 1fr; gap: 0; }
+    .entry dd { margin-bottom: var(--space-2); }
+    .index { columns: 1; }
+    section, .entry { scroll-margin-top: var(--space-4); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1 class="t-h1">impeccable: ตอนนี้ควรพิมพ์อะไร</h1>
+      <p class="t-sm">เริ่มจากอาการที่เห็นบนหน้าจอ แล้ว copy prompt ไปวางใน Claude Code</p>
+    </div>
+    <button class="btn btn-subtle" id="theme" type="button" aria-pressed="false">โหมดสว่าง</button>
+  </header>
+
+  <div class="bar surface-glass-strong">
+    <label>ไฟล์หรือหน้าที่กำลังทำ (ใส่ครั้งเดียว ทุก prompt เปลี่ยนตาม)
+      <input id="target" type="text" placeholder="docs/guides/impeccable.html" autocomplete="off" spellcheck="false">
+    </label>
+    <label>ค้นหาอาการหรือ command
+      <input id="q" type="search" placeholder="เช่น จืด, มือถือ, ช้า, polish" autocomplete="off">
+    </label>
+    <nav aria-label="สารบัญ">
+      <a href="#symptoms">อาการ</a><a href="#workflow">Workflow ปกติ</a><a href="#commands">Command ทั้งหมด</a>
+    </nav>
+    <p class="status" id="status" role="status"></p>
+  </div>
+
+  <noscript><p>หน้านี้ต้องเปิด JavaScript เพื่อแสดงรายการ command</p></noscript>
+
+  <main>
+    <section id="symptoms">
+      <h2 class="t-h2">ตอนนี้เจออะไร</h2>
+      <ul class="index" id="symptom-rows"></ul>
+    </section>
+
+    <section id="workflow">
+      <h2 class="t-h2">Workflow ปกติ</h2>
+      <p class="note">ป้าย <span class="pill pill-info">ต้องทำ</span> <span class="pill">ข้ามได้</span> <span class="pill pill-warning">สลับได้</span> เป็นคำแนะนำที่สรุปจากเอกสารของ skill ไม่ใช่กฎที่ tool บังคับ</p>
+      <div class="flows" id="flows"></div>
+    </section>
+
+    <section id="commands">
+      <h2 class="t-h2">Command ทั้งหมด</h2>
+      <div id="groups"></div>
+    </section>
+
+    <p id="empty" class="note" hidden>ไม่พบผลลัพธ์ ลองคำที่สั้นลง หรือพิมพ์ <code>/impeccable:impeccable</code> เปล่าๆ เพื่อให้ skill แนะนำ command</p>
+  </main>
+
+  <footer>
+    <p>อื่นๆ: พิมพ์ <code>/impeccable:impeccable</code> โดยไม่ใส่อะไร จะได้เมนูที่แนะนำตามสภาพ project. <code>pin</code> สร้าง shortcut ให้ command, <code>hooks</code> จัดการการตรวจอัตโนมัติ, <code>doctor</code> เช็ค artifact ที่เก่า. <code>craft</code> เลิกใช้แล้ว ให้บอกสิ่งที่อยากสร้างเป็นประโยคปกติ.</p>
+    <p>เขียนจากเอกสารของ impeccable 4.13.8 เมื่อ 2026-12-14 ยังไม่ได้ทดลองรันทุก command. ถ้า version ที่ติดตั้งเปลี่ยน ให้ตรวจหน้านี้ใหม่. เอกสารต้นทาง: <a href="https://impeccable.style/docs/">impeccable.style/docs</a></p>
+  </footer>
+</div>
+
+<script>
+// Guide content. Edit these three lists when impeccable changes.
+const SYMPTOMS = [
+  ["เพิ่งเริ่ม project ยังไม่มี PRODUCT.md", ["init"]],
+  ["จะทำหน้าใหม่ แต่โจทย์ยังไม่ชัด", ["shape"]],
+  ["มี code แล้ว แต่ไม่มี DESIGN.md", ["document"]],
+  ["อยากรู้ว่าหน้านี้ดีหรือยัง ควรแก้อะไร", ["critique", "audit"]],
+  ["จืด ดูเหมือน template ไม่มีบุคลิก", ["bolder", "colorize", "delight"]],
+  ["แรงเกินไป ฉูดฉาด อ่านแล้วเหนื่อย", ["quieter"]],
+  ["รก ของเยอะ ไม่รู้ต้องดูตรงไหน", ["distill", "layout"]],
+  ["ระยะห่างแปลก ลำดับสายตาไม่ชัด", ["layout"]],
+  ["ตัวหนังสืออ่านยาก ขนาดตัวอักษรมั่ว", ["typeset"]],
+  ["ข้อความ ปุ่ม หรือ error อ่านแล้วงง", ["clarify"]],
+  ["บนมือถือหรือจอแคบพัง", ["adapt"]],
+  ["ช้า กระตุก โหลดนาน", ["optimize"]],
+  ["ข้อมูลยาว ว่าง หรือ error แล้วหน้าพัง", ["harden"]],
+  ["ผู้ใช้ใหม่ไม่รู้จะเริ่มตรงไหน", ["onboard"]],
+  ["นิ่งเกินไป ไม่มี feedback ตอนกด", ["animate"]],
+  ["อยากให้ว้าว ทำสุดทาง", ["overdrive"]],
+  ["สีและ component ซ้ำๆ กระจายหลายที่", ["extract"]],
+  ["อยากลองหลายแบบใน browser ก่อนเลือก", ["live", "generate"]],
+  ["ใกล้ส่งแล้ว ขอเก็บรายละเอียด", ["polish"]],
+];
+
+const FLOWS = [
+  ["ทำหน้าใหม่", [
+    ["init", "ต้องทำ", "ครั้งเดียวต่อ project ข้ามได้ถ้ามี PRODUCT.md แล้ว"],
+    ["shape", "ข้ามได้", "ข้ามเมื่องานเล็กและโจทย์ชัด"],
+    ["", "ต้องทำ", "สั่งสร้างด้วยประโยคปกติ เช่น “build the page from that brief”"],
+    ["critique", "ข้ามได้", "ใช้เมื่ออยากได้ความเห็นก่อนเก็บงาน"],
+    ["polish", "ต้องทำ", "ขั้นสุดท้ายก่อนส่ง"],
+  ]],
+  ["แก้ UI ที่มีอยู่", [
+    ["document", "ข้ามได้", "ทำเมื่อไม่มี DESIGN.md และอยากให้รักษา style เดิม"],
+    ["critique", "สลับได้", "critique ดู UX, audit ดูเทคนิค เลือกตัวเดียวหรือทั้งคู่"],
+    ["", "สลับได้", "แก้ตามอาการ: เลือก command จากตารางด้านบน ลำดับตามความสำคัญ"],
+    ["polish", "ต้องทำ", "อ่านผล critique ล่าสุดมาเป็นรายการแก้ได้"],
+  ]],
+];
+
+// [name, result, when, not, extra instruction for the prompt, pairs]
+const GROUPS = [
+  ["Build: ตั้งต้น", [
+    ["init", "เขียน PRODUCT.md", "เริ่มใช้กับ project ครั้งแรก หรือข้อมูลผู้ใช้และเป้าหมายเปลี่ยน", "อยากบันทึกสี ฟอนต์ spacing: ใช้ document", "", ["shape", "document"]],
+    ["shape", "brief ที่รอคุณยืนยัน ไม่เขียน code", "ก่อนสร้างหน้าหรือ feature ใหม่ที่ยังตัดสินใจไม่ครบ", "แก้จุดเล็กใน UI เดิม: สั่งแก้ตรงๆ หรือใช้ command ตามอาการ", "", ["init", "polish"]],
+    ["document", "เขียน DESIGN.md", "มี UI อยู่แล้วและอยากให้ agent ทำตาม style เดิม หรือ DESIGN.md ไม่ตรงกับ code", "ยังไม่มีหน้าตาให้เก็บ: สร้างหน้าก่อน", "", ["extract", "polish"]],
+    ["extract", "รวม token และ component เข้า design system", "pattern เดียวกันถูกเขียนซ้ำหลายที่และเริ่มเพี้ยนจากกัน", "มีหน้าเดียวและยังไม่มีของซ้ำ", "", ["document"]],
+  ]],
+  ["Evaluate: ตรวจก่อนแก้", [
+    ["critique", "รายงาน UX พร้อมคะแนน เก็บไว้ใน .impeccable/critique", "อยากได้ความเห็นเรื่องลำดับสายตา โครงข้อมูล และภาระในการอ่าน", "อยากเช็คเฉพาะ accessibility หรือ performance: ใช้ audit", "", ["polish"]],
+    ["audit", "รายงานระดับ P0–P3 ไม่แก้ไฟล์", "เช็ค accessibility, performance, theme, responsive แบบวัดได้", "อยากรู้ว่า design ดีไหม: ใช้ critique", "", ["harden", "adapt", "optimize"]],
+  ]],
+  ["Refine: ปรับของที่มี", [
+    ["polish", "แก้ไฟล์", "รอบสุดท้ายก่อนส่ง: alignment, spacing, ความสม่ำเสมอ, state ที่ขาด", "concept ผิดตั้งแต่แรก: polish ไม่ redesign ให้ ให้กลับไป shape", "", ["critique"]],
+    ["bolder", "แก้ไฟล์", "ปลอดภัยเกินไป จืด ต้องการน้ำหนักที่ส่วนใดส่วนหนึ่ง", "อยาก redesign ทั้งหน้า: สั่ง redesign ตรงๆ", "only the header; keep everything else", ["polish"]],
+    ["quieter", "แก้ไฟล์", "สี น้ำหนัก หรือ motion แย่งความสนใจ", "ปัญหาคือของเยอะ ไม่ใช่เสียงดัง: ใช้ distill", "", ["polish"]],
+    ["distill", "แก้ไฟล์ โดยตัดของที่ไม่จำเป็น", "มี element ซ้ำซ้อน ข้อมูลล้น ทางเลือกเยอะเกิน", "ของครบแล้วแค่จัดไม่ดี: ใช้ layout", "keep all data; remove decoration and repeats", ["layout"]],
+    ["harden", "แก้ไฟล์", "ก่อนใช้จริง: ข้อความยาว ข้อมูลว่าง network error หลายภาษา", "ยังเป็น prototype ที่กำลังเปลี่ยนโครง", "", ["audit", "polish"]],
+    ["onboard", "แก้ไฟล์: first-run และ empty state", "ผู้ใช้ครั้งแรกไม่รู้ว่าต้องทำอะไรก่อน", "เป็นหน้าเอกสารอ่านอย่างเดียว", "", ["clarify"]],
+  ]],
+  ["Enhance: เติม", [
+    ["animate", "แก้ไฟล์", "ต้องการ feedback หรือ transition ที่อธิบายการเปลี่ยนสถานะ", "อยากใส่ animation เพื่อประดับอย่างเดียว", "", ["optimize", "polish"]],
+    ["colorize", "แก้ไฟล์", "ทั้งหน้าเป็นสีเทา สีไม่ช่วยบอก action หรือสถานะ", "สีมีเยอะแล้วและตีกัน: ใช้ quieter", "", ["polish"]],
+    ["typeset", "แก้ไฟล์", "ฟอนต์ ขนาด น้ำหนัก หรือความกว้างบรรทัดทำให้อ่านยาก", "ปัญหาอยู่ที่ถ้อยคำ: ใช้ clarify", "", ["layout"]],
+    ["layout", "แก้ไฟล์", "spacing ไม่เป็นจังหวะ grid ซ้ำเดิม ลำดับความสำคัญไม่ชัด", "ของมีมากเกินจำเป็น: ใช้ distill ก่อน", "", ["typeset", "polish"]],
+    ["delight", "แก้ไฟล์", "อยากมีบุคลิกในจังหวะที่สมควร เช่น ทำงานสำเร็จหรือหน้าว่าง", "หน้ายังใช้งานติดขัด: แก้การใช้งานก่อน", "", ["animate"]],
+    ["overdrive", "เสนอแนวทางก่อน แล้วแก้ไฟล์", "อยากได้ของที่เกินปกติ เช่น transition แบบภาพยนตร์ ตารางข้อมูลมหาศาล", "tool หรือ report ที่ต้องนิ่งและเชื่อถือได้", "", ["optimize"]],
+  ]],
+  ["Fix: แก้เฉพาะเรื่อง", [
+    ["clarify", "แก้ข้อความใน UI", "label, ปุ่ม, error, คำอธิบาย ทำให้คนเข้าใจผิด", "ปัญหาคือตัวอักษรอ่านยาก: ใช้ typeset", "", ["onboard"]],
+    ["adapt", "แก้ไฟล์", "ต้องรองรับมือถือ tablet หรือ print", "จอเดิมก็ยังจัดไม่ดี: ใช้ layout ก่อน", "for mobile at 375px", ["audit"]],
+    ["optimize", "แก้ไฟล์ และวัดก่อนกับหลัง", "โหลดช้า scroll กระตุก bundle ใหญ่", "ยังไม่ได้รู้สึกว่าช้าและไม่มีตัวเลขบอก", "", ["audit"]],
+  ]],
+  ["Iterate: ลองใน browser", [
+    ["live", "variant ใน browser ให้คุณเลือก element เอง", "อยากชี้ element แล้วลองหลายแบบ ต้องมี dev server หรือไฟล์ HTML", "เป็น site production หรือ native app", "", ["polish"]],
+    ["generate", "variant N แบบของ element ที่คุณระบุชื่อ", "รู้แล้วว่าจะเปลี่ยนอะไรและไปทางไหน", "ยังไม่รู้ว่าจะชี้ element ไหน: ใช้ live", "3 bolder variants of the header", ["live"]],
+  ]],
+];
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const link = (c) => `<a class="jump" href="#cmd-${c}">${c}</a>`;
+const pill = { "ต้องทำ": "pill-info", "ข้ามได้": "", "สลับได้": "pill-warning" };
+
+$("#symptom-rows").innerHTML = SYMPTOMS.map(([s, cs]) =>
+  `<li data-find="${esc((s + " " + cs.join(" ")).toLowerCase())}"><span class="cmds">${cs.map(link).join("")}</span><span>${esc(s)}</span></li>`).join("");
+
+$("#flows").innerHTML = FLOWS.map(([title, steps]) =>
+  `<div class="flow surface-base"><h3 class="t-h3">${title}</h3><ol>${steps.map(([c, tag, why]) =>
+    `<li>${c ? link(c) : "<b>ลงมือ</b> "} <span class="pill ${pill[tag]}">${tag}</span><p>${esc(why)}</p></li>`).join("")}</ol></div>`).join("");
+
+$("#groups").innerHTML = GROUPS.map(([title, cmds]) =>
+  `<div class="group"><h3 class="t-h3">${title}</h3>${cmds.map(([name, result, when, not, extra, pairs]) => {
+    const symptoms = SYMPTOMS.filter(([, cs]) => cs.includes(name)).map(([s]) => s);
+    const find = [name, result, when, not, title, ...symptoms].join(" ").toLowerCase();
+    return `<article class="entry surface-base" id="cmd-${name}" data-find="${esc(find)}">
+      <div class="entry-head"><h4>${name}</h4><span class="pill">${esc(result)}</span></div>
+      <dl>
+        <dt>ใช้เมื่อ</dt><dd>${esc(when)}</dd>
+        <dt>ไม่ควรใช้เมื่อ</dt><dd>${esc(not)}</dd>
+        <dt>ใช้ต่อกับ</dt><dd>${pairs.map(link).join(" ")}</dd>
+      </dl>
+      <div class="composer surface-inset">
+        <code data-cmd="${name}" data-extra="${esc(extra)}"></code>
+        <button class="btn btn-subtle" type="button" aria-label="Copy prompt ของ ${name}">Copy</button>
+      </div>
+    </article>`;
+  }).join("")}</div>`).join("");
+
+// Commands that act on the whole project take no target.
+const NO_TARGET = ["init", "document", "live", "generate"];
+
+function fillPrompts() {
+  const target = $("#target").value.trim() || "<file>";
+  document.querySelectorAll("code[data-cmd]").forEach((el) => {
+    const { cmd, extra } = el.dataset;
+    let tail = NO_TARGET.includes(cmd) ? "" : " " + target;
+    if (extra) tail += (cmd === "generate" ? " " : " — ") + extra;
+    el.innerHTML = `<b>/impeccable:impeccable</b> ${esc(cmd + tail)}`;
+  });
+}
+
+function filter() {
+  const q = $("#q").value.trim().toLowerCase();
+  let hits = 0;
+  document.querySelectorAll("#symptom-rows li, .entry").forEach((el) => {
+    el.hidden = q !== "" && !el.dataset.find.includes(q);
+    if (!el.hidden && el.classList.contains("entry")) hits++;
+  });
+  document.querySelectorAll(".group").forEach((g) => { g.hidden = !g.querySelector(".entry:not([hidden])"); });
+  const rows = document.querySelector("#symptom-rows li:not([hidden])");
+  $("#symptoms").hidden = !rows;
+  $("#workflow").hidden = q !== "";
+  $("#commands").hidden = hits === 0;
+  $("#empty").hidden = hits > 0 || !!rows;
+  $("#status").textContent = q ? `พบ ${hits} command` : "";
+}
+
+document.addEventListener("click", async (e) => {
+  const jump = e.target.closest("a.jump");
+  // A jump target may be hidden by the current search.
+  if (jump && $("#q").value) { $("#q").value = ""; filter(); }
+
+  const button = e.target.closest(".composer button");
+  if (!button) return;
+  const code = button.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    button.textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren(code);
+    button.textContent = "กด ⌘C";
+  }
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+});
+
+function setTheme(light) {
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  $("#theme").setAttribute("aria-pressed", String(light));
+}
+$("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "light"));
+setTheme(matchMedia("(prefers-color-scheme: light)").matches);
+
+$("#target").addEventListener("input", fillPrompts);
+$("#q").addEventListener("input", filter);
+fillPrompts();
+</script>
+</body>
+</html>
