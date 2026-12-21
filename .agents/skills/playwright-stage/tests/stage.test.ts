@@ -1,16 +1,19 @@
 import { describe, expect, it } from "bun:test"
-import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
 
+import { computeFittsDurationMs } from "../src/geometry.ts"
 import type {
   StageBoundingBox,
   StageLocator,
   StageNetworkRequest,
   StageNetworkResponse,
   StagePage,
+  StageScreencastFrame,
 } from "../src/index.ts"
-import { attachStage, exportMp4 } from "../src/index.ts"
+import { attachStage } from "../src/index.ts"
+import { renderStudioFramePng } from "../src/studio-frame.ts"
+import { buildSegments, mapOutToRaw, mapRawToOut, mergeSpans } from "../src/timeline.ts"
 
 interface RecordedEvaluation {
   fnName: string
@@ -691,29 +694,133 @@ describe("given zoomTo, resetZoom, drag, theme, and live network/error HUD, when
   })
 })
 
-describe("given exportMp4, when given invalid options or nonexistent input, then clear errors are thrown", () => {
-  it("rejects negative trimStartSec and non-positive or fractional cropHeight", () => {
-    expect(() => exportMp4("in.webm", "out.mp4", { trimStartSec: -0.5 })).toThrow(
-      "non-negative number",
+describe("given Clean-Cut v2 timeline, Fitts pacing, studio frame, and recorder, when invoked, then outputs and validation behave cleanly", () => {
+  it("merges nearby spans, compresses idle gaps at idleSpeed, and maps timestamps round-trip", () => {
+    const merged = mergeSpans(
+      [
+        { startSec: -1, endSec: 2 },
+        { startSec: 2.4, endSec: 4 },
+        { startSec: 7.5, endSec: 12 },
+      ],
+      10,
+      0.6,
     )
-    expect(() => exportMp4("in.webm", "out.mp4", { trimStartSec: Number.NaN })).toThrow(
-      "non-negative number",
-    )
-    expect(() => exportMp4("in.webm", "out.mp4", { cropHeight: 0 })).toThrow("positive integer")
-    expect(() => exportMp4("in.webm", "out.mp4", { cropHeight: 12.5 })).toThrow("positive integer")
+    expect(merged).toEqual([
+      { startSec: 0, endSec: 4 },
+      { startSec: 7.5, endSec: 10 },
+    ])
+
+    const segments = buildSegments(10, merged, 3.5)
+    expect(segments).toEqual([
+      { rawStart: 0, rawEnd: 4, outStart: 0, outEnd: 4, speed: 1 },
+      { rawStart: 4, rawEnd: 7.5, outStart: 4, outEnd: 5, speed: 3.5 },
+      { rawStart: 7.5, rawEnd: 10, outStart: 5, outEnd: 7.5, speed: 1 },
+    ])
+    expect(mapRawToOut(5.75, segments)).toBeCloseTo(4.5, 5)
+    expect(mapOutToRaw(4.5, segments)).toBeCloseTo(5.75, 5)
+    expect(mapRawToOut(9, segments)).toBeCloseTo(6.5, 5)
+
+    expect(buildSegments(6, [], 3)).toEqual([
+      { rawStart: 0, rawEnd: 6, outStart: 0, outEnd: 6, speed: 1 },
+    ])
+    expect(buildSegments(6, [{ startSec: 1, endSec: 2 }], 1)).toEqual([
+      { rawStart: 0, rawEnd: 6, outStart: 0, outEnd: 6, speed: 1 },
+    ])
+    expect(buildSegments(0, [{ startSec: 0, endSec: 1 }], 3)).toEqual([])
   })
 
-  it("throws when inputWebm does not exist", () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "pw-stage-test-"))
-    const missingInput = path.join(tmpDir, "missing.webm")
-    const outputMp4 = path.join(tmpDir, "out.mp4")
+  it("computes Fitts's Law durations bounded to 180..540ms and uses them when durationMs is omitted", async () => {
+    const shortMs = computeFittsDurationMs(40, 200)
+    const longMs = computeFittsDurationMs(920, 32)
+    expect(shortMs).toBeGreaterThanOrEqual(180)
+    expect(longMs).toBeLessThanOrEqual(540)
+    expect(longMs).toBeGreaterThan(shortMs)
+    expect(computeFittsDurationMs(0, 0)).toBe(180)
+    expect(computeFittsDurationMs(50_000, 1)).toBe(540)
 
-    try {
-      expect(() =>
-        exportMp4(missingInput, outputMp4, { trimStartSec: 0.4, cropHeight: 630 }),
-      ).toThrow(/ffmpeg/i)
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true })
+    const fakeShort = createFakePage()
+    const nearWide = createFakeLocator({ x: 560, y: 340, width: 160, height: 40 })
+    const stageShort = await attachStage(fakeShort.page, { startX: 600, startY: 360 })
+    await stageShort.hover(nearWide.locator)
+    const shortTotalWait = fakeShort.waits.reduce((sum, ms) => sum + ms, 0)
+
+    const fakeLong = createFakePage()
+    const farSmall = createFakeLocator({ x: 1120, y: 60, width: 28, height: 28 })
+    const stageLong = await attachStage(fakeLong.page, { startX: 80, startY: 600 })
+    await stageLong.hover(farSmall.locator)
+    const longTotalWait = fakeLong.waits.reduce((sum, ms) => sum + ms, 0)
+
+    expect(longTotalWait).toBeGreaterThan(shortTotalWait)
+  })
+
+  it("renders valid RGBA Studio frame PNGs with transparent centers for all presets", () => {
+    const pngMagic = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    for (const preset of ["aurora", "slate", "midnight"] as const) {
+      const result = renderStudioFramePng({
+        contentW: 64,
+        contentH: 48,
+        padding: 16,
+        radius: 10,
+        preset,
+      })
+      expect(result.canvasW).toBe(96)
+      expect(result.canvasH).toBe(80)
+      expect(result.pad).toBe(16)
+      expect(result.png.subarray(0, 8).equals(pngMagic)).toBe(true)
+      expect(result.png.subarray(12, 16).toString("ascii")).toBe("IHDR")
+      expect(result.png.readUInt32BE(16)).toBe(96)
+      expect(result.png.readUInt32BE(20)).toBe(80)
+      expect(result.png[25]).toBe(6) // RGBA
     }
+  })
+
+  it("validates startRecording/stopRecording options, lifecycle errors, and empty frames", async () => {
+    const fakeNoScreencast = createFakePage()
+    const stageNoCast = await attachStage(fakeNoScreencast.page)
+
+    await expect(stageNoCast.startRecording({ output: "   " })).rejects.toThrow("non-empty")
+    await expect(stageNoCast.startRecording({ output: "out.mp4", fps: 5 })).rejects.toThrow(
+      "between 10 and 60",
+    )
+    await expect(stageNoCast.startRecording({ output: "out.mp4", crf: 60 })).rejects.toThrow(
+      "between 0 and 51",
+    )
+    await expect(stageNoCast.startRecording({ output: "out.mp4", quality: 10 })).rejects.toThrow(
+      "between 40 and 100",
+    )
+    await expect(stageNoCast.startRecording({ output: "out.mp4", idleSpeed: 12 })).rejects.toThrow(
+      "between 1 and 10",
+    )
+    await expect(
+      stageNoCast.startRecording({ output: "out.mp4", backdrop: { padding: 4 } }),
+    ).rejects.toThrow("between 8 and 200")
+    await expect(
+      stageNoCast.startRecording({ output: "out.mp4", backdrop: { radius: 99 } }),
+    ).rejects.toThrow("between 0 and 64")
+    await expect(
+      stageNoCast.startRecording({ output: "out.mp4", backdrop: "invalid" as "aurora" }),
+    ).rejects.toThrow('one of "aurora"')
+    await expect(stageNoCast.startRecording({ output: "out.mp4" })).rejects.toThrow(
+      "page.screencast is unavailable",
+    )
+    await expect(stageNoCast.stopRecording()).rejects.toThrow("No active recording")
+
+    let stopped = 0
+    let onFrameCb: ((frame: StageScreencastFrame) => unknown) | undefined
+    const fakeWithCast = createFakePage()
+    fakeWithCast.page.screencast = {
+      start: async (opts) => {
+        onFrameCb = opts?.onFrame
+      },
+      stop: async () => {
+        stopped += 1
+      },
+    }
+    const stage = await attachStage(fakeWithCast.page)
+    await stage.startRecording({ output: path.join(os.tmpdir(), "never-written.mp4") })
+    await expect(stage.startRecording({ output: "second.mp4" })).rejects.toThrow("already active")
+    expect(onFrameCb).toBeDefined()
+    await expect(stage.stopRecording()).rejects.toThrow("No screencast frames were captured")
+    expect(stopped).toBe(1)
   })
 })

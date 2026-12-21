@@ -51,6 +51,13 @@ export function computeBezierPoints(start: Point, end: Point, moveIndex: number)
   return points
 }
 
+export function computeFittsDurationMs(distPx: number, targetWidthPx: number): number {
+  const safeDist = Number.isFinite(distPx) && distPx > 0 ? distPx : 0
+  const safeWidth =
+    Number.isFinite(targetWidthPx) && targetWidthPx > 0 ? Math.max(24, targetWidthPx) : 64
+  return Math.round(Math.min(540, Math.max(180, 140 + 90 * Math.log2(safeDist / safeWidth + 1))))
+}
+
 export function computeHighlightLayout(
   box: StageBoundingBox,
   viewport: { width: number; height: number },

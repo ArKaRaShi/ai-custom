@@ -30,7 +30,11 @@ function safePathname(rawUrl: string): string {
 
 export function attachTelemetry(
   page: StageTelemetryPage,
-  options: { networkHud: boolean; errorHud: boolean },
+  options: {
+    networkHud: boolean
+    errorHud: boolean
+    onActivity?: ((holdMs: number) => void) | undefined
+  },
 ): void {
   if (typeof page.on !== "function") {
     return
@@ -67,6 +71,7 @@ export function attachTelemetry(
       const elapsedMs = Math.round(performance.now() - entry.startedAt)
       const status = response.status()
       if (status < 400) {
+        options.onActivity?.(850)
         void page
           .evaluate(showCursorPillInPage, {
             mode: "ok",
@@ -76,6 +81,7 @@ export function attachTelemetry(
           .catch(() => {})
         return
       }
+      options.onActivity?.(1900)
       void page
         .evaluate(showErrorAlertInPage, {
           code: `HTTP ${status}`,
@@ -92,6 +98,7 @@ export function attachTelemetry(
         return
       }
       const elapsedMs = Math.round(performance.now() - entry.startedAt)
+      options.onActivity?.(1900)
       void page
         .evaluate(showErrorAlertInPage, {
           code: "FAILED",
@@ -106,6 +113,7 @@ export function attachTelemetry(
   if (options.errorHud) {
     page.on("pageerror", (error) => {
       const code = error.name.trim().length > 0 ? error.name : "Error"
+      options.onActivity?.(2100)
       void page
         .evaluate(showErrorAlertInPage, {
           code,

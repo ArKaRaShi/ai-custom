@@ -248,14 +248,23 @@ export function applyNoticeInPage(payload: NoticePayload): void {
   const w = window as unknown as StageWindowHooks
   const island = document.getElementById("pw-stage-island")
 
+  const createTrayTextSpan = (text: string): HTMLSpanElement => {
+    const span = document.createElement("span")
+    span.className = "pw-stage-tray-text"
+    span.setAttribute("aria-hidden", "true")
+    span.setAttribute("role", "presentation")
+    span.textContent = text
+    return span
+  }
+
   if (payload.persist) {
     const chip = document.getElementById("pw-stage-persist-chip")
     if (chip === null) return
     if (payload.text === null) {
       chip.className = ""
-      chip.textContent = ""
+      chip.replaceChildren()
     } else {
-      chip.textContent = payload.text
+      chip.replaceChildren(createTrayTextSpan(payload.text))
       chip.className = `visible ${TONE_CLASS[payload.tone]}`
     }
     w.__pwStageSyncIsland?.()
@@ -270,10 +279,10 @@ export function applyNoticeInPage(payload: NoticePayload): void {
   }
   if (payload.text === null) {
     toast.className = ""
-    toast.textContent = ""
+    toast.replaceChildren()
     island?.classList.remove("has-alert")
   } else {
-    toast.textContent = payload.text
+    toast.replaceChildren(createTrayTextSpan(payload.text))
     toast.className = `visible ${TONE_CLASS[payload.tone]}`
     if (payload.tone === "error") {
       island?.classList.add("has-alert")
@@ -294,12 +303,12 @@ export function clearAllNoticesInPage(): void {
   const toast = document.getElementById("pw-stage-notice-toast")
   if (toast !== null) {
     toast.className = ""
-    toast.textContent = ""
+    toast.replaceChildren()
   }
   const chip = document.getElementById("pw-stage-persist-chip")
   if (chip !== null) {
     chip.className = ""
-    chip.textContent = ""
+    chip.replaceChildren()
   }
   w.__pwStageSyncIsland?.()
 }

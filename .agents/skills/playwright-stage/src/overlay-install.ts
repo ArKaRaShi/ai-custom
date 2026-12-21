@@ -10,6 +10,8 @@ export type CursorPillPayload =
     }
 
 export interface StageWindowHooks {
+  __pwStageThemeMode?: "light" | "dark" | undefined
+  __pwStageUrlHidden?: boolean | undefined
   __pwStageCursor?: { x: number; y: number } | undefined
   __pwStageCtxTimer?: number | undefined
   __pwStagePillTimer?: number | undefined
@@ -23,7 +25,7 @@ export interface StageWindowHooks {
 
 export function installStageOverlaysInPage(): void {
   const detectIsDark = (): boolean => {
-    const forced = document.documentElement.dataset.pwStageThemeMode
+    const forced = (window as unknown as StageWindowHooks).__pwStageThemeMode
     if (forced === "dark") return true
     if (forced === "light") return false
 
@@ -96,9 +98,9 @@ export function installStageOverlaysInPage(): void {
         "  font-style: normal; font-weight: 400; visibility: visible; opacity: 1;",
         "}",
         "#pw-stage-island {",
-        "  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);",
-        "  width: fit-content; min-width: 200px; max-width: min(520px, calc(100vw - 48px));",
-        "  padding: 8px 16px 10px; border-radius: 22px; overflow: hidden; opacity: 0;",
+        "  position: fixed; top: 12px; left: 0; right: 0; margin: 0 auto;",
+        "  width: fit-content; min-width: 200px; max-width: min(680px, calc(100vw - 48px));",
+        "  box-sizing: border-box; padding: 8px 16px 10px; border-radius: 22px; overflow: hidden; opacity: 0;",
         "  transition: opacity 200ms ease, padding 260ms cubic-bezier(0.34, 1.38, 0.64, 1), border-color 240ms ease, box-shadow 260ms ease;",
         "}",
         '#pw-stage-island[data-theme="light"] {',
@@ -133,10 +135,10 @@ export function installStageOverlaysInPage(): void {
         "}",
         "#pw-stage-island-main {",
         "  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;",
-        "  gap: 10px; white-space: nowrap; font-size: 12.5px; font-weight: 600; letter-spacing: -0.008em;",
+        "  gap: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.35; letter-spacing: -0.008em;",
         "}",
         "#pw-stage-caption-tag {",
-        "  display: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;",
+        "  flex: none; display: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;",
         "  font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;",
         "  padding-right: 10px; border-right: 1px solid rgba(15, 23, 42, 0.16); color: #334155;",
         "  white-space: nowrap;",
@@ -145,10 +147,13 @@ export function installStageOverlaysInPage(): void {
         "  color: #cbd5e1; border-right-color: rgba(255, 255, 255, 0.16);",
         "}",
         "#pw-stage-caption-text {",
-        "  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px;",
+        "  flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left;",
+        "  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;",
+        "  overflow: hidden; text-overflow: ellipsis;",
         "}",
+        "#pw-stage-caption-text:empty { display: none; }",
         "#pw-stage-island-ctx {",
-        "  display: inline-flex; align-items: center; gap: 5px;",
+        "  flex: none; display: inline-flex; align-items: center; gap: 5px;",
         "  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600;",
         "  border-radius: 999px; white-space: nowrap; overflow: hidden;",
         "  max-width: 0; opacity: 0; padding: 0; margin-left: 0;",
@@ -165,7 +170,7 @@ export function installStageOverlaysInPage(): void {
         "#pw-stage-reload-pill { display: none; font-weight: 700; }",
         "#pw-stage-notice-toast, #pw-stage-persist-chip {",
         "  position: relative; z-index: 1; display: none; align-items: center; justify-content: center;",
-        "  gap: 8px; border-radius: 12px; white-space: nowrap; overflow: hidden;",
+        "  box-sizing: border-box; gap: 8px; border-radius: 12px; overflow: hidden;",
         "  margin-top: 7px; padding: 5px 11px; max-width: 100%;",
         "  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 600;",
         "}",
@@ -183,7 +188,11 @@ export function installStageOverlaysInPage(): void {
         ".pw-stage-err-code { flex: none; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; }",
         '#pw-stage-island[data-theme="light"] .pw-stage-err-code { background: rgba(220, 38, 38, 0.14); color: #991b1b; }',
         '#pw-stage-island[data-theme="dark"] .pw-stage-err-code { background: rgba(239, 68, 68, 0.28); color: #fecaca; }',
-        ".pw-stage-err-msg { overflow: hidden; text-overflow: ellipsis; max-width: 310px; }",
+        ".pw-stage-tray-text, .pw-stage-err-msg {",
+        "  flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left;",
+        "  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;",
+        "  overflow: hidden; text-overflow: ellipsis; line-height: 1.35;",
+        "}",
         ".pw-stage-err-meta { flex: none; opacity: 0.85; font-size: 11px; }",
         "#pw-stage-progress-track {",
         "  position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1;",
@@ -452,7 +461,7 @@ export function installStageOverlaysInPage(): void {
       if (urlPath !== null) {
         urlPath.textContent = window.location.pathname || "/"
       }
-      if (root.dataset.pwStageUrlHidden === "1" || ctx === null || iconEl === null) {
+      if (w.__pwStageUrlHidden === true || ctx === null || iconEl === null) {
         return
       }
       if (ctx.classList.contains("zoom")) {
@@ -519,20 +528,25 @@ export function installStageOverlaysInPage(): void {
       w.__pwStageFlashRoute?.(true)
       const toast = document.getElementById("pw-stage-notice-toast")
       const island = document.getElementById("pw-stage-island")
-      if (toast !== null && root.dataset.pwStageUrlHidden !== "1") {
-        toast.textContent = "Browser reloaded"
+      if (toast !== null && w.__pwStageUrlHidden !== true) {
+        const trayText = document.createElement("span")
+        trayText.className = "pw-stage-tray-text"
+        trayText.setAttribute("aria-hidden", "true")
+        trayText.setAttribute("role", "presentation")
+        trayText.textContent = "Browser reloaded"
+        toast.replaceChildren(trayText)
         toast.className = "visible pw-stage-tray-warning"
         island?.classList.remove("has-alert")
         w.__pwStageSyncIsland?.()
         window.setTimeout(() => {
           if (toast.textContent === "Browser reloaded") {
             toast.className = ""
-            toast.textContent = ""
+            toast.replaceChildren()
             w.__pwStageSyncIsland?.()
           }
         }, 1400)
       }
-    } else if (root.dataset.pwStageUrlHidden !== "1") {
+    } else if (w.__pwStageUrlHidden !== true) {
       w.__pwStageFlashRoute?.(false)
     }
 
@@ -575,23 +589,23 @@ export function installStageOverlaysInPage(): void {
 }
 
 export function setLightThemeInPage(): void {
-  document.documentElement.dataset.pwStageThemeMode = "light"
   const w = window as unknown as StageWindowHooks
+  w.__pwStageThemeMode = "light"
   w.__pwStageSyncIsland?.()
 }
 
 export function setDarkThemeInPage(): void {
-  document.documentElement.dataset.pwStageThemeMode = "dark"
   const w = window as unknown as StageWindowHooks
+  w.__pwStageThemeMode = "dark"
   w.__pwStageSyncIsland?.()
 }
 
 export function hideUrlBarInPage(): void {
-  document.documentElement.dataset.pwStageUrlHidden = "1"
+  const w = window as unknown as StageWindowHooks
+  w.__pwStageUrlHidden = true
   const ctx = document.getElementById("pw-stage-island-ctx")
   if (ctx !== null && !ctx.classList.contains("zoom")) {
     ctx.className = ""
   }
-  const w = window as unknown as StageWindowHooks
   w.__pwStageSyncIsland?.()
 }
