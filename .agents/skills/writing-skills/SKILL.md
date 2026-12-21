@@ -64,7 +64,7 @@ No skill can invoke a user-fired skill, because it has no description to find. P
 
 ### Router skills
 
-When you cannot remember all your user-fired skills, add one user-fired router skill that names them and says when to use each. It only hints: you type the name of the skill it points to. A skill that loads its targets itself, like `engineer-principles`, is an index, not a router.
+When you cannot remember all your user-fired skills, add one user-fired router skill that names them and says when to use each. It only hints: you type the name of the skill it points to. A skill that loads its targets itself, like `engineer-mode`, is an index, not a router.
 
 ### Body
 

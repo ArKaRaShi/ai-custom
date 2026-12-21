@@ -8,7 +8,7 @@ Use LSP whenever available.
 
 Always reply in Thai (even when the user writes in English), unless the user explicitly asks to use another language. Use English for technical terms, code concepts, or words that are clearer or more natural in English.
 
-Before non-trivial coding work (bug fix, feature, refactor, review, or measurement), read `skill://engineer-principles` and follow it.
+Before non-trivial coding work (bug fix, feature, refactor, review, or measurement), read `skill://engineer-mode` and follow it.
 
 ## Workflow
 

@@ -1,19 +1,29 @@
 ---
-name: engineer-principles
-description: Use before non-trivial coding work (bug fix, feature, refactor, review, measurement) to pick which principle skills to read. The principle-* skills are hidden from the skill list and load only through this index.
+name: engineer-mode
+description: Route coding work to a playbook and its principles. Use before a bug fix, feature, refactor, review findings, or measurement.
 disable-model-invocation: true
 ---
 
-# Engineer principles
+# Engineer mode
 
-Index of the `principle-*` skills. They are hidden from automatic invocation, so this table is the only way to reach them.
+Routes coding work to a playbook and to the `principle-*` skills that govern it. The principle skills are hidden from automatic invocation, so the Principles table is the only way to reach them.
 
 ## Steps
 
-1. Match the task against the table below. Exit: you listed every principle whose trigger fits.
-2. Add the principles from Always that fit the task type. Exit: the list includes each applicable Always principle.
-3. Read each listed principle in full with `skill://<name>`, before the first edit. Exit: you read each one this session.
-4. In the first reply, state each principle read and the choice it changed. If none applies, write `no principle applies` and the reason. Exit: the reply cites only principles you read this session.
+1. Match the task to a row in Playbooks. Exit: one playbook chosen, or `no playbook` and the reason.
+2. Open the playbook and initialize the todo list from its numbered titles. Exit: the todo titles match the playbook headings.
+3. List the principles: those the playbook names, every Principles row whose trigger fits, and every Always row whose task type fits. Exit: the list is written out, with each Always row either included or marked as not fitting.
+4. Read each listed principle in full with `skill://<name>`, before the first edit. Exit: you read each one this session.
+5. In the first reply, name the playbook and each principle read with the choice it changed. If none applies, write `no principle applies` and the reason. Exit: the reply cites only principles you read this session.
+
+## Playbooks
+
+|Task|Playbook|
+|---|---|
+|a bug, error, or regression|`playbooks/bug-fix.md`|
+|new behavior, or a new requirement on an existing design|`playbooks/feature.md`|
+|findings back from `code-review`, `interrogate`, or a reviewer|`playbooks/review-fix.md`|
+|a refactor or a measurement|no playbook; use the Principles table|
 
 ## Principles
 
@@ -29,6 +39,7 @@ Index of the `principle-*` skills. They are hidden from automatic invocation, so
 |`principle-explain-the-number`|measuring, or trusting, reporting, or acting on a speedup, regression, throughput, latency, or evaluation result|
 |`principle-fix-root-causes`|debugging a failure or error|
 |`principle-attack-the-premise`|two or more fixes sharing one premise failed the same check|
+|`principle-build-the-lever`|non-trivial edits, migrations, analyses, or checks that a script can do or prove|
 |`principle-test-behavior-not-implementation`|writing, changing, or keeping a test|
 |`principle-make-operations-idempotent`|code that runs under retries or restarts, such as Celery tasks, DAGs, and migrations|
 |`principle-migrate-callers-then-delete-legacy-apis`|replacing an internal API that has existing callers|
@@ -37,7 +48,9 @@ Index of the `principle-*` skills. They are hidden from automatic invocation, so
 |`principle-exhaust-the-design-space`|a novel UI interaction or architectural decision with no precedent in the codebase|
 |`principle-outcome-oriented-execution`|planned rewrites and migrations with explicit phase boundaries|
 |`principle-foundational-thinking`|before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, or deciding what concurrent actors share|
+|`principle-separate-before-serializing-shared-state`|concurrent actors that may write the same file, branch, key, or object|
 |`principle-sequence-verifiable-units`|multi-step work such as sweeps, migrations, and runs of similar edits, or stacking commits and PRs|
+|`principle-encode-lessons-in-structure`|you write the same instruction or lesson a second time|
 |`benchmark-checklist`|running a benchmark, or reporting a measured speedup or regression|
 
 ## Always

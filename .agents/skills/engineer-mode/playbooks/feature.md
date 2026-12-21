@@ -1,0 +1,30 @@
+# Feature
+
+Initialize the todo list from these titles:
+
+1. Trace
+2. Settle the design
+3. Build in verifiable units
+4. Prove and stack
+
+### 1. Trace
+
+Read every subsystem the change touches, and read `skill://principle-subtract-before-you-add`. Exit: you hold the list of files read and the existing capability you will reuse or replace.
+
+### 2. Settle the design
+
+- A requirement that changes a core assumption of an existing design: read `skill://principle-redesign-from-first-principles`, then follow the "Mid-feature requirement changes" gate in the user-level `AGENTS.md` (three options, and wait for the choice).
+- Name the data shape first: read `skill://principle-foundational-thinking`, then run `skill://architect`.
+- A novel decision with no precedent: read `skill://principle-exhaust-the-design-space`; for a large or contested one, run `skill://arena`.
+
+Exit: you can describe the from-scratch design in one paragraph, every piece of state has one owner, and the types and signatures are written down before the first logic.
+
+### 3. Build in verifiable units
+
+Read `skill://principle-sequence-verifiable-units`. With a spec and tickets, run `/implement`; otherwise cut units yourself. Exit: each unit ended in a check you ran, and none started before the previous one passed.
+
+### 4. Prove and stack
+
+Read `skill://principle-prove-it-works`. Verify on the surface the user will see. Stack the commits so each lands and passes alone. For a contested design, run `skill://interrogate` before shipping. Exit: the reply lists each check run with its result, each commit stands alone, and any unverified behavior is named.
+
+Reply: what you built, what you chose and why, the checks run, open decisions.
