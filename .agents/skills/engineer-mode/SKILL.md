@@ -23,7 +23,8 @@ Routes coding work to a playbook and to the `principle-*` skills that govern it.
 |a bug, error, or regression|`playbooks/bug-fix.md`|
 |new behavior, or a new requirement on an existing design|`playbooks/feature.md`|
 |findings back from `code-review`, `interrogate`, or a reviewer|`playbooks/review-fix.md`|
-|a refactor or a measurement|no playbook; use the Principles table|
+|a change of structure that keeps behavior|`playbooks/refactoring.md`|
+|a measurement|no playbook; use the Principles table|
 
 ## Principles
 
@@ -48,7 +49,7 @@ Routes coding work to a playbook and to the `principle-*` skills that govern it.
 |`principle-exhaust-the-design-space`|a novel UI interaction or architectural decision with no precedent in the codebase|
 |`principle-outcome-oriented-execution`|planned rewrites and migrations with explicit phase boundaries|
 |`principle-foundational-thinking`|before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, or deciding what concurrent actors share|
-|`principle-separate-before-serializing-shared-state`|concurrent actors that may write the same file, branch, key, or object|
+|`principle-separate-before-serializing-shared-state`|concurrent actors that may write the same file, branch, key, or object, such as a load and a save that set the same UI state|
 |`principle-sequence-verifiable-units`|multi-step work such as sweeps, migrations, and runs of similar edits, or stacking commits and PRs|
 |`principle-encode-lessons-in-structure`|you write the same instruction or lesson a second time|
 |`benchmark-checklist`|running a benchmark, or reporting a measured speedup or regression|

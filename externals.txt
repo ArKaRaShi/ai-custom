@@ -14,6 +14,7 @@ architect | npx -y skills add https://github.com/backnotprop/pstack --skill arch
 arena | npx -y skills add https://github.com/backnotprop/pstack --skill arena -g -y
 how | npx -y skills add https://github.com/backnotprop/pstack --skill how -g -y
 why | npx -y skills add https://github.com/backnotprop/pstack --skill why -g -y
+blast-radius | npx -y skills add https://github.com/cursor/plugins --skill blast-radius -g -y
 
 setup-matt-pocock-skills | npx -y skills add mattpocock/skills --skill setup-matt-pocock-skills -g
 to-spec | npx -y skills add mattpocock/skills --skill to-spec -g

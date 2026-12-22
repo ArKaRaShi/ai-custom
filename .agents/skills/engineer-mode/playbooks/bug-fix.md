@@ -26,6 +26,6 @@ When the fix crosses a function boundary, run `skill://architect` first. Fix at 
 
 ### 5. Prove
 
-Read `skill://principle-prove-it-works` and `skill://principle-sequence-verifiable-units`. Verify on the surface where the bug appeared. Stage the failing repro before the fix in history; use `skill://tdd` when a cheap test path exists. Exit: the repro's fail-then-pass output is in your reply, and any wrong-surface or inconclusive check is reported as unverified.
+Read `skill://principle-prove-it-works` and `skill://principle-sequence-verifiable-units`. Verify on the surface where the bug appeared. Stage the failing repro before the fix in history; use `skill://tdd` when a cheap test path exists. Then run `skill://blast-radius` on the fix, and run the same normal inputs through the base commit and the fix. Exit: the repro's fail-then-pass output and a table of normal input, before, and after are in your reply, every unintended difference is fixed, and any wrong-surface or inconclusive check is reported as unverified.
 
 Reply: what was broken, the root cause, the fix, how you verified it.
