@@ -25,7 +25,6 @@ Produces a plain-Markdown lesson that a newcomer and an expert can both follow, 
 
 5. Add 2–3 what-if lines from re-running the code with one input changed: `attempt 4 → 7: delay 8 s → 30 s (cap reached)`. Exit: each line shows old → new values from a run.
 6. End with 2–3 recall questions; put each answer after its question, under `Answer:`. Exit: the reader can guess before reading the answer.
-7. When the user asks for a visual, browser, or interactive version, hand the lesson to the `visual-companion` skill's Explain route. Exit: the lesson file itself stays plain Markdown.
 
 ## Reference
 

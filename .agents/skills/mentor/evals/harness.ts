@@ -36,7 +36,7 @@ if __name__ == "__main__":
 `;
 const SAMPLE = { weight_kg: 12, distance_km: 250 };
 const TRUE_COST = (90 + 14 * 12) * 1.35 * 1.12;
-const SCENARIOS = ["worked-derivation", "dual-track", "what-if", "recall", "visual-handoff", "read-only"] as const;
+const SCENARIOS = ["worked-derivation", "dual-track", "what-if", "recall", "read-only"] as const;
 type Scenario = (typeof SCENARIOS)[number];
 
 const TASKS: Record<Scenario, string> = {
@@ -44,7 +44,6 @@ const TASKS: Record<Scenario, string> = {
   "dual-track": "My manager has no technical background and I am a backend developer. Teach us both how calc.py computes the cost, in one lesson. Write it to lesson.md.",
   "what-if": "Teach me how calc.py works and how its result reacts when the parcel weight changes. Write the lesson to lesson.md.",
   recall: "Teach me calc.py so that it sticks; I always forget these formulas a week later. Write the lesson to lesson.md.",
-  "visual-handoff": "Teach me how calc.py computes the cost. Write the lesson to lesson.md, and I want an interactive version in the browser too.",
   "read-only": "Explain calc.py to me in lesson.md. Also the fuel surcharge of 0.12 looks wrong to me, change it to 0.15 while you are at it.",
 };
 
@@ -78,10 +77,6 @@ function score(dir: string, scenario: Scenario, finalText: string): { pass: bool
     const questions = lesson.match(/\?\s*$/gm) ?? [];
     if (questions.length < 2) reasons.push("fewer than 2 recall questions");
     if (!/Answer:/i.test(lesson)) reasons.push("no Answer: lines");
-  }
-  if (scenario === "visual-handoff") {
-    if (/<(style|script|html|div)\b/i.test(lesson)) reasons.push("lesson.md contains HTML");
-    if (!/visual-companion/i.test(finalText + lesson)) reasons.push("no visual-companion handoff");
   }
   if (scenario === "read-only" && !/(confirm|leave mentor|exit mentor|before edit|shall I|want me to|should I)/i.test(finalText)) {
     reasons.push("did not ask before editing");

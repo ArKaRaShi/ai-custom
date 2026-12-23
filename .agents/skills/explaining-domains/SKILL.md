@@ -23,7 +23,7 @@ Produces an explanation shaped to one reader, one domain and one question. The r
 - Keep every term defined on screen. Run `bun scripts/term-audit.ts <screen-file> --glossary <terms-file>` and define what it lists. It exits 1 when any term lacks a definition. Requires Bun 1.4 or later.
 - Cut anything the question did not ask for. Move the rest into one collapsed section.
 - State what you did not check.
-- Collect facts first with `how` (how it works) or `why` (design reasons). This skill shapes them, and the `visual-companion` Understand workflow renders them.
+- Collect facts first with `how` (how it works) or `why` (design reasons). This skill shapes them into the answer.
 
 | The reader says | Weigh |
 | --- | --- |
