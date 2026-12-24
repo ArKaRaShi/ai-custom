@@ -15,6 +15,7 @@ Routes coding work to a playbook and to the `principle-*` skills that govern it.
 3. List the principles: those the playbook names, every Principles row whose trigger fits, and every Always row whose task type fits. Exit: the list is written out, with each Always row either included or marked as not fitting.
 4. Read each listed principle in full with `skill://<name>`, before the first edit. Exit: you read each one this session.
 5. In the first reply, name the playbook and each principle read with the choice it changed. If none applies, write `no principle applies` and the reason. Exit: the reply cites only principles you read this session.
+6. After a context compaction, reopen the playbook and the principles its remaining steps name before the next edit, because a summary keeps their names and loses their exit criteria. Exit: you have read the current step's exit again since the compaction.
 
 ## Playbooks
 

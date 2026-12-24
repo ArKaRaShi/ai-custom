@@ -8,6 +8,7 @@ The `principle-*` skills, `benchmark-checklist`, and the bug-fix, feature, and r
 | The other `principle-*` skills that have a pstack counterpart, including `principle-build-the-lever` | Adapted into our template. The ideas and much of the text are pstack's. |
 | `benchmark-checklist` | Adapted. |
 | `playbooks/bug-fix.md`, `playbooks/feature.md`, `playbooks/refactoring.md` | Adapted from pstack's Bug fix, Feature, and Refactoring playbooks. Steps are shortened and name our skills. |
+| The canonical-home search in `playbooks/feature.md` | Written here. "Canonical home" comes from `interrogate/references/code-quality-review.md` and "Naming a file isn't grounding" from `architect/SKILL.md`, both in the author's older fork, [poteto/plugins `pstack/skills`](https://github.com/poteto/plugins/tree/main/pstack/skills). The `main` branch of cursor/plugins has neither (checked on 2026-12-23 at `48669ee`). |
 | `principle-responsibility-boundaries` | Written here. pstack has no skill with this name. |
 | `playbooks/review-fix.md` | Written here. The `fix`, `dismiss`, and `ask` verdicts come from `references/bugbot-triage.md` in pstack's `poteto-mode`. |
 | `blast-radius` | Not part of this repo. The playbooks call pstack's own skill, installed from `externals.txt`. |
