@@ -2,7 +2,7 @@
   "name": "ai-custom",
   "private": true,
   "scripts": {
-    "test": "bun test ./.omp/tests",
+    "test": "bun test ./.omp/tests ./.agents/skills/pen-design/tests",
     "typecheck": "sh ./typecheck.sh"
   }
 }

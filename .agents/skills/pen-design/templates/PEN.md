@@ -23,16 +23,15 @@ Local design state lives under `.pen-design/`. Relative paths resolve from the r
 - Documents: `.pen-design/<name>.pen`
 - Exports: `.pen-design/exports/`
 - Snapshots: `.pen-design/snapshots/`
-- Pages: `01 Screens`, `Components`, `Archive`
+- Pages: `01 Screens`, `Wireframes`, `Components`, `Archive`
 
 ## Naming
 
-- Screens: `Feature_Screen_State_Breakpoint`, e.g. `LoginPage_Login_Empty_Desktop`
 - Components: PascalCase role names, e.g. `PrimaryButton`, `EmailField`
 - Canvas groups: `Section_<Name>` titles a row of screens, `Flow_<Name>_Step_NN` joins two; neither is a screen
 - Low-fidelity screens live on a `Wireframes` page, where literal greys are allowed
 - Nodes: a role name on every node; unnamed wrappers removed
-- Tokens: `color.bg.*`, `color.fg.*`, `color.border.*`, `space.*`, `radius.*`, `font.size.*`
+- Tokens: `color.bg.*`, `color.fg.*`, `color.border.*`, `space.*`, `radius.*`, `font.size.*`, `font.family.*`
 
 ## Rules
 

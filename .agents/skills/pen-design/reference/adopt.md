@@ -8,7 +8,7 @@ Collect counts, one line per category:
 
 - Variables and themes: count, and whether colour tokens carry every theme axis the contract names.
 - Components: reusable count, instances, variants; a flat canvas with many `button`/input frames has zero.
-- Rendering: how many nodes carry raw colour literals versus variable references; distinct literal colours; literal colours absent from the token source.
+- Rendering: the totals `pen audit <target>` prints for unbound values; distinct literal colours; literal colours absent from the token source.
 - Names: total nodes; DOM-tag names (`div`, `span`, `button`, `svg`); unnamed nodes; top-level nodes that are neither screens nor components.
 - Data: nodes with `context`, distinct context values (a tag repeated as context is a gap), nodes with `metadata`, layout problem count, zero-size containers, placeholder nodes.
 - Type and layout: font families per text node against the contract's script fallback; top-level frame sizes against contract breakpoints; `clip` on screens.
@@ -21,11 +21,11 @@ Bulk edits touch hundreds of nodes. Offer two: the whole canvas, or the screen/a
 
 ## 3. Define tokens and themes
 
-Map every distinct colour literal to a semantic variable named after the token source (role, not hex); add missing roles to the source first. Derive alpha from an opacity value or a dedicated token instead of baking an 8-digit hex. Define numeric tokens for spacing, radius, and type sizes that repeat. Done when each literal from the audit maps to a variable or a named fix.
+Map every distinct colour literal to a semantic variable named after the token source (role, not hex); add missing roles to the source first. Derive alpha from an opacity value or a dedicated token instead of baking an 8-digit hex. Define tokens for every spacing, radius, type size and font family in use; merge near-duplicates into the nearest one. Done when each literal from the audit maps to a variable or a named fix.
 
 ## 4. Bind one area at a time
 
-Work screen by screen or section by section: replace literals with variable references, fix off-token colours to the nearest token, and render the unit after each batch. Report every off-token fix. Done when the scope has zero raw colour literals on rendered nodes, or each exception is listed with its reason.
+Work screen by screen or section by section: replace literals with variable references, fix off-token colours to the nearest token, and render the unit after each batch. Report every off-token fix. Done when `pen audit <target>` reports no unbound value in the scope, or each exception is listed with its reason.
 
 ## 5. Rename, then describe
 

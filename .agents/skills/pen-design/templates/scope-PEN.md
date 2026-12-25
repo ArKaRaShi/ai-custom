@@ -2,7 +2,7 @@
 
 <!-- pen-design:scope 1 -->
 
-Overlay for `.pen-design/PEN.md`. Keep every heading that differs from the base; delete the headings this scope inherits. Relative paths resolve from the repo root.
+Overlay for `.pen-design/PEN.md`. Keep every heading that differs from the base; delete the headings this scope inherits. A heading here replaces the whole base heading, so copy the base lines that still apply. Relative paths resolve from the repo root.
 
 ## Sources
 
@@ -18,10 +18,11 @@ Overlay for `.pen-design/PEN.md`. Keep every heading that differs from the base;
 ## Files
 
 - Documents: `.pen-design/<scope>/<name>.pen`
+- Pages: `01 Screens`, `Wireframes`, `Components`, `Archive`
 
 ## Naming
 
-- Tokens: <prefix, e.g. `color.*`>
+- Tokens: <prefixes, e.g. `color.*`, `space.*`, `radius.*`, `font.size.*`, `font.family.*`>
 
 ## Rules
 
