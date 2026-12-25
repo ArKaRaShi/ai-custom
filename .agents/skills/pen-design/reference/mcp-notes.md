@@ -1,6 +1,6 @@
 # Pen MCP notes (volatile)
 
-Current-server specifics. The server's live skill docs win when they differ; fix or delete any line that drifts. Consult this file when an API call fails or a detail is unclear — not as a substitute for loading the server's docs at setup.
+Server-specific facts not carried by the server's live skill docs, which win when they differ; fix or delete any line that drifts.
 
 ## Reading and saving
 
@@ -18,7 +18,8 @@ Current-server specifics. The server's live skill docs win when they differ; fix
 - `SetVariables` merges by default; pass `replace: true` only to rebuild the whole set. Themed values are `{ value, theme }` arrays, e.g. `theme: { mode: "light" | "dark" }`.
 - `Update` cannot change `id`, `type`, or `ref`; use `Replace` to swap structure.
 - `Insert`/`Copy`/`Replace` return the new id string. `Copy` and `ref` use a `descendants` map keyed by child id to override content.
-- Variants: a `variants` node with `reusable` axes holds variant components (`reusable: { size: "lg" }`); instance with `{ type: "ref", ref: variantsId, variant: {...} }`. A `variants` node without variants is invalid.
+- Variants: a `variants` node with `reusable` axes holds variant components (`reusable: { size: "lg" }`); instance with `{ type: "ref", ref: variantsId, variant: {...} }`. Insert the `variants` node and its first variant in the same call; a `variants` node without variants is invalid. Switch an instance with `Update(instanceId, { variant: {...} })`.
+- Sizing: `fill_container` and `fit_content` are strings on `width`/`height`; `fit_content` needs `layout` on the node, `fill_container` needs `layout` on the parent.
 
 ## Component safety
 

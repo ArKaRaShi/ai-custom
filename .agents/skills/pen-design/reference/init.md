@@ -43,7 +43,7 @@ When the answer is one scope per folder:
 
 - Copy `templates/scope-PEN.md` to `.pen-design/<scope>/PEN.md` and keep only the headings that differ from the base.
 
-Write only values the scan or the user supplied; omit an optional line instead of inventing a value.
+`Required` marks the breakpoints every screen needs; the audit fails a screen that misses one. Write only values the scan or the user supplied; omit an optional line instead of inventing a value.
 
 ## Step 5: Validate
 

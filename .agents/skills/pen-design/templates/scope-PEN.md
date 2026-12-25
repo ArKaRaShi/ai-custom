@@ -11,9 +11,9 @@ Overlay for `.pen-design/PEN.md`. Keep every heading that differs from the base;
 
 ## Breakpoints
 
-| Name | Size | Default |
-| --- | --- | --- |
-| Desktop | 1440×900 | ✓ |
+| Name | Size | Default | Required |
+| --- | --- | --- | --- |
+| Desktop | 1440×900 | ✓ | ✓ |
 
 ## Files
 

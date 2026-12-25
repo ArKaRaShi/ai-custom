@@ -12,11 +12,11 @@ Local design state lives under `.pen-design/`. Relative paths resolve from the r
 
 ## Breakpoints
 
-| Name | Size | Default |
-| --- | --- | --- |
-| Mobile | 390×844 | |
-| Tablet | 768×1024 | |
-| Desktop | 1440×900 | ✓ |
+| Name | Size | Default | Required |
+| --- | --- | --- | --- |
+| Mobile | 390×844 | | ✓ |
+| Tablet | 768×1024 | | |
+| Desktop | 1440×900 | ✓ | ✓ |
 
 ## Files
 
@@ -28,6 +28,10 @@ Local design state lives under `.pen-design/`. Relative paths resolve from the r
 ## Naming
 
 - Screens: `Feature_Screen_State_Breakpoint`, e.g. `LoginPage_Login_Empty_Desktop`
+- Components: PascalCase role names, e.g. `PrimaryButton`, `EmailField`
+- Canvas groups: `Section_<Name>` titles a row of screens, `Flow_<Name>_Step_NN` joins two; neither is a screen
+- Low-fidelity screens live on a `Wireframes` page, where literal greys are allowed
+- Nodes: a role name on every node; unnamed wrappers removed
 - Tokens: `color.bg.*`, `color.fg.*`, `color.border.*`, `space.*`, `radius.*`, `font.size.*`
 
 ## Rules

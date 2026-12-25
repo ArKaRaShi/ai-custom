@@ -99,9 +99,12 @@ function matches(
   if (!code) return false;
   const rel = relative(root, targetPath).split(sep).join("/");
   const fixed = code.split("*")[0]!.replace(/\/+$/, "");
-  const prefix = fixed ? resolve(root, fixed) : resolve(root);
-  if (targetPath === prefix || targetPath.startsWith(prefix + sep)) return true;
-  return globToRegExp(code).test(rel);
+  if (fixed) {
+    const prefix = resolve(root, fixed);
+    if (targetPath === prefix || targetPath.startsWith(prefix + sep)) return true;
+  }
+  const pattern = globToRegExp(code);
+  return pattern.test(rel) || pattern.test(`${rel}/`);
 }
 
 function main(): number {

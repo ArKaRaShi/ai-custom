@@ -33,7 +33,7 @@ Rename DOM-tag and unnamed nodes to role names based on what the node does; drop
 
 ## 6. Extract components
 
-Group structures that repeat across three uses or two screens, or that are interactive controls with states — buttons, nav items, rows, cards, fields. One-off layout wrappers stay named frames. Build the component once on the `Components` page with its states, replace occurrences with instances and content overrides, and record which screens use it. Done when repeated interactive controls are instances and the screen count that uses each component is listed.
+Group structures that repeat across three uses or two screens, or that are interactive controls with states — buttons, nav items, rows, cards, fields. Follow `components.md` for the component, its states, and its instances; replace occurrences with instances and content overrides. Done when repeated interactive controls are instances, the `components.md` checklist passes, and the screen count that uses each component is listed.
 
 ## 7. Repair layout and type
 
