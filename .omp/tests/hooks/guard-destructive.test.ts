@@ -63,6 +63,14 @@ describe("given guard-destructive pre-hook, when evaluating bash commands, then 
   it("blocks SQL DROP and TRUNCATE statements", () => {
     expect(findDestructiveCommand('psql -c "DROP TABLE users CASCADE;"')?.category).toBe("database");
     expect(findDestructiveCommand('mysql -e "TRUNCATE TABLE logs;"')?.category).toBe("database");
+    expect(findDestructiveCommand('psql -c "TRUNCATE logs"')?.category).toBe("database");
+    expect(findDestructiveCommand('psql -c "select 1; truncate logs"')?.category).toBe("database");
+  });
+
+  it("allows the Tailwind truncate class in code", () => {
+    const code = 'await Bun.write("Row.vue", `<span class="truncate text-sm">{{ name }}</span><p class="min-w-0 truncate font-bold" />`);';
+    expect(findDestructiveToolCall("eval", { language: "js", code })).toBeUndefined();
+    expect(findDestructiveCommand(`sed -i '' 's/class="truncate /class="/' Row.vue`)).toBeUndefined();
   });
 
   it("blocks raw disk writes with dd", () => {
@@ -251,7 +259,7 @@ describe("given guard-destructive pre-hook, when inspecting non-bash tools, then
   });
 
   it("flags DROP, TRUNCATE and DELETE without WHERE in execute_query", () => {
-    const queries: string[] = ["DROP TABLE users", "truncate table logs", "DELETE FROM users", "delete from users;", "delete from a;\ndelete from b where id = 1;"];
+    const queries: string[] = ["DROP TABLE users", "truncate table logs", "TRUNCATE logs", 'select 1;\ntruncate "logs"', "DELETE FROM users", "delete from users;", "delete from a;\ndelete from b where id = 1;"];
     for (const query of queries) {
       expect(findDestructiveToolCall("mcp__tableplus_execute_query", { query })?.hit.category).toBe("database");
     }

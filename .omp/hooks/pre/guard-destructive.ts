@@ -45,7 +45,9 @@ export const DESTRUCTIVE_PATTERNS: DestructivePattern[] = [
   { re: /(?:^|[;&|])\s*:?\s*>(?![>&])\s*(?!\/dev\/(?:null|stdout|stderr)\b)\S/, category: "filesystem", label: "bare redirect truncates file (data loss)" },
 
   // --- DATABASE ---
-  { re: /\b(?:drop\s+(?:table|database|schema)|truncate\s+(?:table)?)\b/i, category: "database", label: "SQL drop/truncate (data loss)" },
+  // `TABLE` is optional in Postgres and MySQL, but `truncate` is also a Tailwind class. Without `TABLE` it only
+  // counts where a statement starts: the start of the text, after `;`, or in a client's `-c "..."` / `-e "..."`.
+  { re: /\b(?:drop\s+(?:table|database|schema)|truncate\s+table)\b|(?:^|;|\s-[ce]\s*["'])\s*truncate\s+["`\w]/i, category: "database", label: "SQL drop/truncate (data loss)" },
   // A DELETE with a WHERE clause is routine; without one it empties the table.
   { re: /\bdelete\s+from\s+(?:(?!\bwhere\b)[^;])*(?:;|$)/i, category: "database", label: "SQL delete without WHERE (data loss)" },
 
